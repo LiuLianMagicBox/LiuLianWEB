@@ -34,7 +34,7 @@ npm start
 | <a name="遠端用戶端設定"></a><a name="chromium-工作區"></a><a name="interim-vless-tunnel"></a><a name="rdp-客戶端重建"></a><a name="rdp-內網允許清單"></a><a name="每位使用者多組-rdp-設定"></a>使用遠端工作區 | [SSH、WebRDP、Chromium 同 VLESS](docs/remote-access.zh-HK.md) |
 | 開發同測試 | [React 前端、Vite 同瀏覽器測試](docs/development.zh-HK.md) · [API 參考](docs/API.md) · [OpenAPI](docs/openapi.json) |
 
-[更新紀錄](PATCH_NOTES.md) · [服務條款](TERMS_OF_SERVICE.md) · [私隱政策](PRIVACY_POLICY.md)
+[更新紀錄](PATCH_NOTES.md) · [網站服務條款及使用者協議](shared/website/terms.json)（網站頁面：`/terms.html`） · [Discord 機器人條款](TERMS_OF_SERVICE.md) · [私隱政策](PRIVACY_POLICY.md)
 
 <a name="license"></a>
 

@@ -59,7 +59,6 @@ test('terms document returns the same version and sections used by the website',
   const result = await request(router, '/terms-document');
   assert.equal(result.status, 200);
   assert.deepEqual(result.body, require('../../shared/website/terms.json'));
-  assert.equal(result.body.sections.length, 4);
 });
 test('Chromium keyboard accepts bounded modifier bits for native shortcuts', async () => {
   const { dispatchInput } = require('../src/services/chromium');

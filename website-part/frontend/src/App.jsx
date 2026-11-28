@@ -174,8 +174,21 @@ export function App({ page = globalThis.document?.body?.dataset.page } = {}) {
     </Suspense>
   );
 
+  const footer = (
+    <footer className="legal-footer">
+      <a href="/terms.html">{t('Terms of Service and User Agreement')}</a>
+      <span>{t('Governing law and courts: Hong Kong SAR')}</span>
+    </footer>
+  );
+
   if (!withNav) {
-    return <><div className="standalone-language"><LanguageSelect /></div><ErrorBoundary>{content}</ErrorBoundary></>;
+    return (
+      <div className="standalone-shell">
+        <div className="standalone-language"><LanguageSelect /></div>
+        <ErrorBoundary>{content}</ErrorBoundary>
+        {footer}
+      </div>
+    );
   }
 
   return (
@@ -220,6 +233,7 @@ export function App({ page = globalThis.document?.body?.dataset.page } = {}) {
           </header>
 
           {content}
+          {footer}
         </div>
       </div>
     </ErrorBoundary>

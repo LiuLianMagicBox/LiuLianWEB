@@ -371,6 +371,8 @@ export default Object.freeze({
   "At least 8 characters; at most 72 UTF-8 bytes (usually 3 bytes per Chinese character).": "至少 8 個字元，最多 72 個 UTF-8 位元組（中文字通常每字 3 個位元組）。",
   "I agree to the": "我同意",
   "Terms of Service and Privacy Policy": "服務條款及私隱政策",
+  "Terms of Service and User Agreement": "服務條款及使用者協議",
+  "Governing law and courts: Hong Kong SAR": "適用法律及管轄法院：香港特別行政區",
   "(opens in a new tab)": "（喺新分頁開啟）",
   "Creating account…": "建立帳戶中…",
   "Create account": "建立帳戶",

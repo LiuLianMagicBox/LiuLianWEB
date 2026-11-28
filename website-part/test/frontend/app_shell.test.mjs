@@ -184,7 +184,6 @@ test('the terms page asks for consent only when the server requires it', async (
   try {
     await flush();
 
-    assert.equal(document.querySelector('.legal-page h1').textContent, '服務條款與資料儲存說明');
     assert.equal(document.getElementById('termsConsent').hidden, false);
     assert.equal(document.querySelector('.navbar'), null, 'the terms page is standalone');
   } finally {

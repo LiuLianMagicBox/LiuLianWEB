@@ -34,7 +34,7 @@ Open `http://127.0.0.1:3000`. The template selects that address, and the compile
 | <a name="remote-client-configuration"></a><a name="chromium-workspace"></a><a name="interim-vless-tunnel"></a><a name="rdp-client-lifecycle-and-verification"></a><a name="private-network-rdp-destinations"></a><a name="multiple-rdp-profiles-per-user"></a>Open a remote workspace | [SSH, WebRDP, Chromium and VLESS](docs/remote-access.md) |
 | <a name="website-frontend-react"></a><a name="design-system"></a><a name="app-frame"></a>Develop and test | [React frontend, Vite and browser tests](docs/development.md) · [API reference](docs/API.md) · [OpenAPI](docs/openapi.json) |
 
-[Release notes](PATCH_NOTES.md) · [Terms of service](TERMS_OF_SERVICE.md) · [Privacy policy](PRIVACY_POLICY.md)
+[Release notes](PATCH_NOTES.md) · [Website terms and user agreement](shared/website/terms.json) (`/terms.html` on your instance) · [Discord bot terms](TERMS_OF_SERVICE.md) · [Privacy policy](PRIVACY_POLICY.md)
 
 ## License
 

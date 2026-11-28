@@ -1,4 +1,4 @@
-import{a as _,u as Ee,r as p,j as s,t as N,S as z}from"./main-sQEz5jyt.js";const Q=new WeakMap;function Pe(r,e){let i;r.addEventListener("webglcontextlost",l=>{l.preventDefault(),i=null}),r.addEventListener("webglcontextrestored",()=>{i=null});function d(){const l=e.createProgram();for(const[w,g]of[[e.VERTEX_SHADER,`attribute vec2 position;
+import{a as _,u as Ee,r as p,j as s,t as N,S as z}from"./main-CvHwQKAi.js";const Q=new WeakMap;function Pe(r,e){let i;r.addEventListener("webglcontextlost",l=>{l.preventDefault(),i=null}),r.addEventListener("webglcontextrestored",()=>{i=null});function d(){const l=e.createProgram();for(const[w,g]of[[e.VERTEX_SHADER,`attribute vec2 position;
         varying vec2 uv;
         void main() { uv = vec2(position.x, 1.0 - position.y);
           gl_Position = vec4(position * 2.0 - 1.0, 0.0, 1.0); }`],[e.FRAGMENT_SHADER,`precision mediump float;

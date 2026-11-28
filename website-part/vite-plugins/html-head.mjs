@@ -28,7 +28,7 @@ const PUBLIC_PAGES = Object.freeze({
     locale: 'zh_Hant',
   },
   terms: {
-    description: 'LiuLianBot 服務條款與資料儲存說明。',
+    description: 'LiuLianBot 網站服務條款及使用者協議：帳戶資料、檔案分享及遠端連線。',
     locale: 'zh_Hant',
   },
 });
