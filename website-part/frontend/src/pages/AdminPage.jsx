@@ -530,6 +530,7 @@ export function AdminPage() {
     <main className="main-content" id="main-content">
       <div className="admin-container tabs" onClick={handleTableClick}>
         <h2>{t("⚙️ Admin Panel")}</h2>
+        <a href="/cloudflare.html">Cloudflare</a>
 
         <TabList tabs={tabs} label={t("Administration sections")} />
 

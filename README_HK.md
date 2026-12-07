@@ -15,6 +15,8 @@ cp website-part/.env.example website-part/.env
 
 喺 `shared/database/config.json` 填寫 MySQL 連線資料。用 `openssl rand -hex 32` 產生隨機值，填入 `website-part/.env` 嘅 `SESSION_SECRET`。兩份設定檔都要私下保存。
 
+如要列出 Cloudflare 網域，喺伺服器設定 `CF_API_TOKEN`，只授予所需網域嘅 **Zone Read** 權限。管理員可喺 `/cloudflare.html` 選擇啟用中嘅網域；提交選擇唔會更改 DNS 或 Tunnel 設定。
+
 ```sh
 cd website-part
 npm ci

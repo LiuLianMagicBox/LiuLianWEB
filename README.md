@@ -15,6 +15,8 @@ cp website-part/.env.example website-part/.env
 
 Enter the MySQL connection details in `shared/database/config.json`. Generate a session secret with `openssl rand -hex 32` and set `SESSION_SECRET` in `website-part/.env`. Keep both files private.
 
+Optional: set `CF_API_TOKEN` in the server environment with **Zone Read** access to the intended zones. Administrators can select an active zone at `/cloudflare.html`. Submitting a selection does not change DNS or Tunnel settings.
+
 ```sh
 cd website-part
 npm ci
