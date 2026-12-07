@@ -5,12 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>連接 Cloudflare 網域</title>
   <link rel="stylesheet" href="/css/style.css">
-  <script defer src="/cloudflare.js"></script>
+  <script type="module" src="/src/cloudflare.mjs"></script>
 </head>
 <body>
   <main class="container">
     <a href="/admin.html">返回管理後台</a>
-    <cloudflare-zones></cloudflare-zones>
+    <div id="zones"></div>
   </main>
 </body>
 </html>

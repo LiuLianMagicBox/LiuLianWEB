@@ -5,31 +5,29 @@ async function request(path, options) {
   return data;
 }
 
-customElements.define('cloudflare-zones', class extends HTMLElement {
-  connectedCallback() {
-    if (this.childElementCount) return;
-    this.innerHTML = `<section class="section">
-      <h2>連接 Cloudflare 網域</h2>
-      <form>
-        <div class="form-group">
-          <label for="website-select">啟用中嘅網域</label>
-          <select id="website-select" disabled required><option value="">請選擇網域</option></select>
-        </div>
-        <button type="submit" id="connect-btn" class="btn btn-primary" disabled>連接網域</button>
-      </form>
-      <p role="status">載入網域清單中...</p>
-    </section>`;
-    const select = this.querySelector('select');
-    const button = this.querySelector('button');
-    const notice = this.querySelector('[role=status]');
-    select.addEventListener('change', () => { button.disabled = !select.value; });
-    this.querySelector('form').addEventListener('submit', event => {
-      event.preventDefault();
-      if (!button.disabled && select.value) submitZone(select, button, notice);
-    });
-    loadZones(select, notice);
-  }
-});
+export function mountZones(host) {
+  if (!host || host.childElementCount) return;
+  host.innerHTML = `<section class="section">
+    <h2>連接 Cloudflare 網域</h2>
+    <form>
+      <div class="form-group">
+        <label for="website-select">啟用中嘅網域</label>
+        <select id="website-select" disabled required><option value="">請選擇網域</option></select>
+      </div>
+      <button type="submit" id="connect-btn" class="btn btn-primary" disabled>連接網域</button>
+    </form>
+    <p role="status">載入網域清單中...</p>
+  </section>`;
+  const select = host.querySelector('select');
+  const button = host.querySelector('button');
+  const notice = host.querySelector('[role=status]');
+  select.addEventListener('change', () => { button.disabled = !select.value; });
+  host.querySelector('form').addEventListener('submit', event => {
+    event.preventDefault();
+    if (!button.disabled && select.value) submitZone(select, button, notice);
+  });
+  loadZones(select, notice);
+}
 
 async function loadZones(select, notice) {
   try {

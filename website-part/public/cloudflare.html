@@ -5,12 +5,21 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>連接 Cloudflare 網域</title>
   <link rel="stylesheet" href="/css/style.css">
-  <script defer src="/cloudflare.js"></script>
+  <script type="module" crossorigin src="/assets/cloudflare-DcV6HTpb.js"></script>
+  <link rel="modulepreload" crossorigin href="/assets/modulepreload-polyfill-B5Qt9EMX.js">
+  <link rel="modulepreload" crossorigin href="/assets/cloudflareZones-3TvSC1hh.js">
+  <meta name="theme-color" content="#1c6ba0">
+  <link rel="icon" type="image/png" sizes="192x192" href="/img/icon-192.png">
+  <link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="LiuLianBot">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
 </head>
 <body>
   <main class="container">
     <a href="/admin.html">返回管理後台</a>
-    <cloudflare-zones></cloudflare-zones>
+    <div id="zones"></div>
   </main>
 </body>
 </html>

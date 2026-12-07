@@ -15,6 +15,7 @@ const pageNames = [
   'events',
   'guild-manager',
   'admin',
+  'cloudflare',
   'remote',
   'chromium',
   'vless-tunnel',

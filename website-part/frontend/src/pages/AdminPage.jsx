@@ -1,3 +1,4 @@
+import { mountZones } from '../lib/cloudflareZones.mjs';
 import { AdminAudit } from '../components/AdminAudit.jsx';
 import { t, message, useLocale } from '../lib/i18n.mjs';
 import { useCallback, useEffect, useMemo, useState } from 'react';
@@ -535,7 +536,7 @@ export function AdminPage() {
         <TabList tabs={tabs} label={t("Administration sections")} />
 
         <TabPanel tabs={tabs} id="cloudflare">
-          {tabs.activeId === 'cloudflare' && <cloudflare-zones />}
+          {tabs.activeId === 'cloudflare' && <div ref={mountZones} />}
         </TabPanel>
 
         <TabPanel tabs={tabs} id="netbird">
