@@ -10,13 +10,7 @@
 <body>
   <main class="container">
     <a href="/admin.html">返回管理後台</a>
-    <h1>連接 Cloudflare 網域</h1>
-    <form id="zone-form">
-      <label for="website-select">啟用中嘅網域</label>
-      <select id="website-select" disabled required></select>
-      <button type="submit" id="connect-btn" disabled>連接網域</button>
-    </form>
-    <p id="zone-status" role="status">載入網域清單中...</p>
+    <cloudflare-zones></cloudflare-zones>
   </main>
 </body>
 </html>

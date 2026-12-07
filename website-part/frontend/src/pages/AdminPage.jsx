@@ -15,6 +15,7 @@ import { useAuth } from '../hooks/useAuth.mjs';
 import { useToast } from '../hooks/useToast.mjs';
 
 const TABS = [
+  { id: 'cloudflare', label: 'Cloudflare', tabId: 'cloudflare-tab', panelId: 'cloudflareTab' },
   { id: 'netbird', label: 'NetBird', tabId: 'netbird-tab', panelId: 'netbirdTab' },
   { id: 'clash', label: 'Clash subscriptions', tabId: 'clash-tab', panelId: 'clashTab' },
   { id: 'users', label: '👤 Users', tabId: 'users-tab', panelId: 'usersTab' },
@@ -530,9 +531,12 @@ export function AdminPage() {
     <main className="main-content" id="main-content">
       <div className="admin-container tabs" onClick={handleTableClick}>
         <h2>{t("⚙️ Admin Panel")}</h2>
-        <a href="/cloudflare.html">Cloudflare</a>
 
         <TabList tabs={tabs} label={t("Administration sections")} />
+
+        <TabPanel tabs={tabs} id="cloudflare">
+          {tabs.activeId === 'cloudflare' && <cloudflare-zones />}
+        </TabPanel>
 
         <TabPanel tabs={tabs} id="netbird">
           {tabs.activeId === 'netbird' && <NetbirdAdmin />}
