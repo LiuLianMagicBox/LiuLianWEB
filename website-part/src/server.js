@@ -18,6 +18,7 @@ async function startServer() {
   const files = require('./routes/files').createRouter();
   const mail = require('./routes/mail').createRouter();
   const netbird = require('./routes/netbird').createRouter();
+  const cloudflare = require('./routes/cloudflare').createRouter();
   const roller = require('./routes/roller');
   const admin = require('./routes/admin');
   const clashSync = require('./services/clash_sync').createSyncWorker();
@@ -44,6 +45,7 @@ async function startServer() {
       files,
       mail,
       netbird,
+      cloudflare,
       roller,
       admin,
       clashAdmin: clash.admin,

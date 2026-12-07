@@ -113,6 +113,7 @@ function createApp({ sessionOptions, sessionMiddleware, routers, env = process.e
   if (routers.guildManager) app.use('/api/guild-manager', routers.guildManager);
   if (routers.clashAdmin) app.use('/api/admin/clash', routers.clashAdmin);
   if (routers.netbird) app.use('/api/admin/netbird', routers.netbird);
+  if (routers.cloudflare) app.use('/api/cf', routers.cloudflare);
   if (routers.clashSubscription) {
     app.use('/clash-sub-public', routers.clashSubscription);
     // Keep existing bearer URLs valid while new links use the public prefix.
@@ -167,6 +168,9 @@ function createApp({ sessionOptions, sessionMiddleware, routers, env = process.e
   });
   app.get('/admin.html', requirePageAuth, requireAdmin, (req, res) => {
     sendPage(res, 'admin.html');
+  });
+  app.get('/cloudflare.html', requirePageAuth, requireAdmin, (req, res) => {
+    sendPage(res, 'cloudflare.html');
   });
 
   app.use('/connect/:slug', routers.connectionProxy);
