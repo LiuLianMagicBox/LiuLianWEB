@@ -1,23 +1,36 @@
+# Prebuilt runtime image. `public/` already holds the compiled React bundle
+# (see README: Website frontend), so no Vite/React toolchain is installed here.
+FROM node:22-bookworm-slim AS runtime-files
+WORKDIR /app
+COPY website-part/src ./website-part/src
+COPY website-part/frontend/src/lib/rdp ./website-part/frontend/src/lib/rdp
+COPY website-part/public ./website-part/public
+COPY shared/website ./shared/website
+COPY shared/r6 ./shared/r6
+# Copied content keeps the build context's permissions, which may be owner-only;
+# make it readable by the unprivileged node user while staying root-owned.
+RUN chmod -R u=rwX,go=rX website-part shared
+
 FROM node:22-bookworm-slim
+
+ENV NODE_ENV=production \
+    PORT=3000 \
+    BIND_IP=0.0.0.0
 
 WORKDIR /app/website-part
 
 COPY website-part/package.json website-part/package-lock.json ./
 RUN npm ci --omit=dev && npm cache clean --force
 
-# `public/` contains the prebuilt React bundle (see README: Website frontend),
-# so the runtime image needs no Vite/React toolchain.
-COPY website-part/ ./
-COPY shared/website/ /app/shared/website/
-COPY shared/r6/ /app/shared/r6/
+COPY --from=runtime-files /app/website-part /app/website-part
+COPY --from=runtime-files /app/shared /app/shared
 
-# The database configuration is supplied as a read-only runtime mount at
-# /app/shared/database/config.json. The Discord bot is not copied into this image.
+# The MySQL settings are a read-only runtime mount at
+# /app/shared/database/config.json; they are never baked into the image.
+# The Discord bot is not part of this image.
 RUN mkdir -p /app/shared/database
 
-ENV NODE_ENV=production \
-    PORT=3000 \
-    BIND_IP=0.0.0.0
+USER node
 
 EXPOSE 3000
 

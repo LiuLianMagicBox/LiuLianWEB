@@ -17,6 +17,7 @@ function mobile(db) {
   const key = require.resolve('../src/db');
   require.cache[key] = { id: key, filename: key, loaded: true, exports: db };
   delete require.cache[require.resolve('../src/routes/mobile_connections')];
+  delete require.cache[require.resolve('../src/proxy/access')];
   return require('../src/routes/mobile_connections');
 }
 test('API discovery is public and contains HTTP and realtime contracts', async () => {
@@ -31,6 +32,7 @@ test('API discovery is public and contains HTTP and realtime contracts', async (
   assert.ok(spec.body.paths['/api/admin/users/{id}'].put.requestBody);
 });
 test('native connection metadata remains authenticated and does not expose upstream credentials', async () => {
+  process.env.PROXY_TRUSTED_ORIGINS = 'https://internal.example';
   let calls = 0;
   const router = mobile({ getConnectionAccessBySlug: async () => { calls++; return { allowed: true, connection: { id: 1, slug: 'reports', name: 'Reports', target_url: 'https://internal.example/private' } }; } });
   assert.equal((await request(router, '/connections/reports')).status, 401);

@@ -10,15 +10,29 @@ function header(req, name) {
   return Array.isArray(value) ? value[0] : value;
 }
 
-function originMatchesHost(origin, host) {
+function originMatchesHost(origin, host, protocol) {
   if (!origin || !host) return false;
-  try {
-    const parsed = new URL(origin);
-    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return false;
-    return parsed.host === host;
-  } catch (_) {
-    return false;
-  }
+  const parsed = URL.parse(origin);
+  return parsed !== null && ['http:', 'https:'].includes(parsed.protocol)
+    && parsed.origin === origin && parsed.host === host.toLowerCase()
+    && (!protocol || parsed.protocol === `${protocol}:`);
+}
+
+// Raw upgrade requests don't have Express's req.protocol. Only accept the
+// forwarding protocol from a peer trusted by the same Express configuration.
+function requestProtocol(req, trustProxy) {
+  if (req.protocol) return req.protocol;
+  if (req.socket?.encrypted) return 'https';
+  if (trustProxy?.(req.socket.remoteAddress, 0)
+    && header(req, 'x-forwarded-proto')?.split(',', 1)[0].trim() === 'https') return 'https';
+  return 'http';
+}
+
+function sameOriginRequest(req, trustProxy) {
+  const site = header(req, 'sec-fetch-site');
+  if (site && site !== 'same-origin' && site !== 'none') return false;
+  const origin = header(req, 'origin');
+  return origin === undefined || originMatchesHost(origin, header(req, 'host'), requestProtocol(req, trustProxy));
 }
 
 function originCheck(req, res, next) {
@@ -31,16 +45,11 @@ function originCheck(req, res, next) {
     return next();
   }
 
-  const origin = header(req, 'origin');
-  if (origin && !originMatchesHost(origin, header(req, 'host'))) {
-    return res.status(403).json({ error: 'Cross-site request blocked' });
-  }
-
-  if (header(req, 'sec-fetch-site') === 'cross-site') {
+  if (!sameOriginRequest(req)) {
     return res.status(403).json({ error: 'Cross-site request blocked' });
   }
 
   return next();
 }
 
-module.exports = { originCheck, originMatchesHost };
+module.exports = { originCheck, originMatchesHost, requestProtocol, sameOriginRequest };

@@ -37,8 +37,8 @@ Bot 與網站分別執行，跨程式功能主要透過資料庫交換狀態。R
 | 帳號與權限 | 網站 session 保存在 MySQL；API、管理頁與遠端功能分別套用中介層檢查 | `website-part/src/routes/auth.js`、`website-part/src/middleware/` |
 | 活動與報名 | 網站路由檢查登入、活動可見性及建立權限；兩端 repository 操作共用活動資料 | `website-part/src/routes/events.js`、`website-part/src/db/events.js`、`discord-part/features/events/repository.py` |
 | 排程公告 | Bot 每 15 秒查詢並認領到期公告，送至 Discord 後標記完成，失敗則釋放認領 | `discord-part/features/announcements/dispatcher.py` |
-| 網站連線代理 | `/connect/:slug` 代理 HTTP，另掛載 WebSocket 代理並使用 session 驗證 | `website-part/src/routes/connection_proxy.js` |
-| 遠端工具 | SSH 終端、WebRDP、Chromium 各有伺服器模組；設定檔與 VLESS 合併工具透過各自路由提供 | `website-part/src/ssh_server.js`、`rdp_socket.js`、`chromium_server.js`、`routes/vless_tunnel.js` |
+| 網站連線代理 | `/connect/:slug` 只代理明確信任的來源，HTTP 和 WebSocket 都會核對登入及權限 | `website-part/src/routes/connection_proxy.js`、`website-part/src/proxy/` |
+| 遠端工具 | SSH 終端、WebRDP、Chromium 各有伺服器模組；設定檔與 VLESS 合併工具透過各自路由提供 | `website-part/src/realtime/`、`website-part/src/routes/vless_tunnel.js` |
 
 ## 跨程式流程範例
 

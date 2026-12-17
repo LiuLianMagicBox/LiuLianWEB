@@ -1,5 +1,6 @@
 const express = require('express');
 const { requireAdmin } = require('../middleware/admin_auth');
+const { isTrustedTarget } = require('../proxy/access');
 const {
   getAllConnections,
   createConnection,
@@ -13,6 +14,14 @@ const {
 
 const router = express.Router();
 router.use(requireAdmin);
+
+function connectionInput(body) {
+  const data = normalizeConnectionInput(body);
+  if (data.enabled && !isTrustedTarget(data.target_url)) {
+    throw new ConnectionInputError('Target origin must be listed in PROXY_TRUSTED_ORIGINS before enabling this connection');
+  }
+  return data;
+}
 
 function parseConnectionId(value) {
   const id = Number(value);
@@ -50,7 +59,7 @@ router.get('/', async (req, res) => {
 
 router.post('/', async (req, res) => {
   try {
-    const data = normalizeConnectionInput(req.body);
+    const data = connectionInput(req.body);
     const id = await createConnection(data);
     res.status(201).json({ success: true, id });
   } catch (err) {
@@ -62,7 +71,7 @@ router.post('/', async (req, res) => {
 router.put('/:id', async (req, res) => {
   try {
     const id = parseConnectionId(req.params.id);
-    const data = normalizeConnectionInput(req.body);
+    const data = connectionInput(req.body);
     await updateConnection(id, data);
     res.json({ success: true });
   } catch (err) {

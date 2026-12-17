@@ -5,6 +5,8 @@ Allow: /roller.html
 Disallow: /index.html
 Disallow: /account.html
 Disallow: /admin.html
+Disallow: /cloudflare.html
+Disallow: /mail.html
 Disallow: /events.html
 Disallow: /guild-manager.html
 Disallow: /remote.html

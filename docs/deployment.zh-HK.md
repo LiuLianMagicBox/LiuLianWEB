@@ -44,6 +44,8 @@ bash website-part/start.sh startup
 
 喺專案根目錄建置映像。[網站 Dockerfile](../website-part/Dockerfile)會打包倉庫內已編譯嘅前端。[根目錄 Dockerfile](../Dockerfile)會由原始碼重新建置前端。
 
+兩個映像都以 `node`（UID 1000）執行。掛載嘅設定檔同金鑰須容許該用戶讀取，唔好開放畀所有用戶。只為有需要嘅目錄提供寫入權限，例如 Discord 寫入節點嘅設定目錄。
+
 ```bash
 docker build --file website-part/Dockerfile --tag liulianbot-website:latest .
 ```

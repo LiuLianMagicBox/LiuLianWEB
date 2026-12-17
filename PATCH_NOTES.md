@@ -1,5 +1,13 @@
 # Patch notes
 
+## 網站保安更新及升級注意事項（2026-12-17）
+
+- 網站需要 Node.js 22.12 或以上。更新登入、網站代理、即時連線、Chromium 同前端建置相關依賴。開發伺服器只監聽本機，兩個 Docker 映像都以 `node`（UID 1000）執行。
+- 升級前喺每個節點設定 [PROXY_TRUSTED_ORIGINS](docs/configuration.zh-HK.md)，留空會停用網站連線。上游必須通過 TLS 憑證驗證，唔再支援 `PROXY_ALLOW_SELF_SIGNED`。Cookie 已按連線分隔，升級後可能要重新登入上游。
+- 第一方頁面只允許同源連線及樣式表。網站代理、SSH、WebRDP 同 Chromium 會拒絕跨來源瀏覽器請求。郵件同 Cloudflare 頁面加入禁止索引標記。
+- 遠端 Chrome 須改用 `--force-webrtc-ip-handling-policy=disable_non_proxied_udp` 並重新啟動，避免 WebRTC 繞過工作階段代理直接傳送 UDP。
+- [開發指南](docs/development.zh-HK.md)列出重新分類嘅後端、測試同工具目錄。啟動同部署入口維持不變。[舊版更新紀錄](docs/archive/patch-note.md)
+
 ## Cloudflare 網域連接（2026-12-07）
 
 - 管理後台嘅 Cloudflare 分頁會直接列出啟用中嘅網域，管理員可揀選網域送出連接請求。目前只接收選擇，唔會更改 DNS 或 Tunnel。

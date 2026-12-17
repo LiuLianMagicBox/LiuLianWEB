@@ -63,7 +63,7 @@ Chrome 要連到 advertised 地址及動態 TCP port，防火牆只容許清單�
 HTTP port 並不足夠；缺少設定會拒絕啟動。
 如果 loopback CDP tunnel 實際連去另一部機，嗰部機同樣要連到代理地址及 port。
 remote Chrome 亦要加
-`--enable-automation` 同 `--webrtc-ip-handling-policy=disable_non_proxied_udp`，
+`--enable-automation` 同 `--force-webrtc-ip-handling-policy=disable_non_proxied_udp`，
 網站會驗證後者；本機啟動會自動設定。瀏覽器主機仍應限制對外網絡及防火牆，
 保護 HTTP 代理協定範圍以外嘅流量。
 

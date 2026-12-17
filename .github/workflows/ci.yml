@@ -4,20 +4,26 @@ on:
   push:
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
   website:
     strategy:
       matrix:
         os: [ubuntu-latest, windows-latest]
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
     defaults:
       run:
         working-directory: website-part
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
-          node-version: '22'
+          node-version: '22.x'
           cache: npm
           cache-dependency-path: website-part/package-lock.json
       - run: npm ci
@@ -30,9 +36,45 @@ jobs:
             echo "$changes"
             exit 1
           fi
-      - name: Test roller endpoints in the runtime image
-        if: runner.os == 'Linux'
-        working-directory: .
+
+  dependency-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        package-dir: [website-part, website-part/deploy/clash-vps]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.x'
+      # Audits the committed lockfile only (no install, no fix). Dev dependencies
+      # are included, and any advisory of severity low or higher fails the job.
+      - name: Audit npm lockfile
+        working-directory: ${{ matrix.package-dir }}
+        run: npm audit --package-lock-only --audit-level=low
+
+  runtime-image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build the prebuilt runtime image
+        run: docker build -f website-part/Dockerfile -t liulianweb-ci .
+      - name: Check the runtime image does not run as root
         run: |
-          docker build -f website-part/Dockerfile -t liulianweb-ci .
-          docker run --rm --network none liulianweb-ci node --test test/roller_image.test.js
+          uid="$(docker run --rm --network none --entrypoint id liulianweb-ci -u)"
+          echo "runtime uid: $uid"
+          test "$uid" -ne 0
+      - name: Test roller endpoints in the runtime image
+        # The test is bind-mounted read-only instead of being baked into the image.
+        run: |
+          docker run --rm --network none --read-only --tmpfs /tmp \
+            --cap-drop ALL --security-opt no-new-privileges:true \
+            -v "$PWD/website-part/test:/app/website-part/test:ro" \
+            liulianweb-ci node --test test/roller_image.test.js

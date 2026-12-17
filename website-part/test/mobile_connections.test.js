@@ -6,6 +6,7 @@ function freshMobileRouter(getConnectionAccessBySlug) {
   const dbPath = require.resolve('../src/db');
   const routerPath = require.resolve('../src/routes/mobile_connections');
   delete require.cache[routerPath];
+  delete require.cache[require.resolve('../src/proxy/access')];
   require.cache[dbPath] = {
     id: dbPath,
     filename: dbPath,
@@ -65,11 +66,14 @@ test('mobile connect returns 403 when the user cannot access the connection', as
   assert.equal(response.status, 403);
 });
 
-test('mobile connect redirects allowed users to the existing proxied website URL', async () => {
+test('mobile connect redirects only to enabled and explicitly trusted origins', async () => {
   const router = freshMobileRouter(async () => ({
-    connection: { slug: 'reports' },
+    connection: { slug: 'reports', target_url: 'https://reports.example/app/' },
     allowed: true,
   }));
+  process.env.PROXY_TRUSTED_ORIGINS = '';
+  assert.equal((await requestMobileConnect(createTestApp(router))).status, 404);
+  process.env.PROXY_TRUSTED_ORIGINS = 'https://reports.example';
   const response = await requestMobileConnect(createTestApp(router));
 
   assert.equal(response.status, 302);

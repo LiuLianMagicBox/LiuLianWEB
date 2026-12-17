@@ -6,7 +6,9 @@ LiuLianWEB 係 LiuLianBot 嘅會員網站。會員可以連結 Discord 帳戶、
 
 ## 快速啟動
 
-準備 Node.js 20+ 同 MySQL 8+。CI 同 Docker 映像使用 Node.js 22。先建立資料庫，以及有權執行資料表遷移嘅應用程式帳戶。全新安裝時，喺專案根目錄複製兩份範本。
+準備 Node.js 22.12+ 同 MySQL 8+。CI 同 Docker 映像使用 Node.js 22。先建立資料庫，以及有權執行資料表遷移嘅應用程式帳戶。全新安裝時，喺專案根目錄複製兩份範本。
+
+**升級已使用網站連線嘅主機時**，重啟前先喺每個節點設定 `PROXY_TRUSTED_ORIGINS`。清單留空會停用 `/connect/`，包括 WebSocket。[信任清單同 Cookie 變更](docs/configuration.zh-HK.md)
 
 ```sh
 cp shared/database/config.example.json shared/database/config.json

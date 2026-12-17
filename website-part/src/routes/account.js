@@ -17,7 +17,7 @@ const {
 } = require('../services/account_validation');
 const { requireApiAuth } = require('../middleware/auth');
 const { revokeOtherUserSessions } = require('../services/session');
-const { MySqlSessionStore } = require('../session_store');
+const { MySqlSessionStore } = require('../stores/session_store');
 
 const router = express.Router();
 

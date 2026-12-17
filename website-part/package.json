@@ -3,6 +3,9 @@
   "version": "1.0.0",
   "description": "LiuLianBot Website - R6 Roller & User System",
   "main": "src/server.js",
+  "engines": {
+    "node": ">=22.12.0"
+  },
   "scripts": {
     "start": "node src/server.js",
     "dev": "node src/server.js",
@@ -11,30 +14,31 @@
     "test": "node --test --import ./test/support/jsx-loader.mjs",
     "check:js": "node tools/check-js.js",
     "check": "npm run check:js && npm run build && npm test",
-    "test:rdp-browser": "node tools/rdp-smoke.js",
-    "test:website-browser": "node tools/website-smoke.js",
+    "test:rdp-browser": "node tools/browser/rdp-smoke.js",
+    "test:website-browser": "node tools/browser/website-smoke.js",
     "docs:api": "node tools/generate-openapi.js"
   },
   "dependencies": {
     "@electerm/rdpjs": "^1.0.0",
     "bcryptjs": "^2.4.3",
     "dotenv": "^16.3.1",
-    "express": "^4.18.2",
+    "express": "^4.22.3",
     "express-rate-limit": "^7.5.1",
     "express-session": "^1.17.3",
-    "http-proxy-middleware": "^3.0.7",
-    "js-yaml": "^4.3.2",
-    "mysql2": "^3.9.0",
-    "puppeteer-core": "^24.16.0",
-    "socket.io": "^4.8.3",
+    "http-proxy-middleware": "^3.0.11",
+    "js-yaml": "^4.3.3",
+    "mysql2": "^3.27.0",
+    "puppeteer-core": "^26.2.0",
+    "socket.io": "^4.8.4",
     "ssh2": "^1.17.0",
-    "ws": "^8.21.1"
+    "ws": "^8.23.3"
   },
   "devDependencies": {
     "@vitejs/plugin-react": "^4.7.0",
+    "esbuild": "^0.28.2",
     "jsdom": "^26.1.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
-    "vite": "^5.4.21"
+    "vite": "^7.3.8"
   }
 }

@@ -15,7 +15,7 @@ Copy the [website environment template](../website-part/.env.example) to `websit
 | `SESSION_COOKIE_NAME` | `connect.sid` | Session cookie name. |
 | `SESSION_SECRET` | Required | Random secret of at least 32 characters used to sign sessions in every environment. |
 | `TERMS_OF_SERVICE_REQUIRED` | `true` | Set to `false` only when the hoster does not require explicit Terms of Service and data-storage consent. |
-| `PROXY_ALLOW_SELF_SIGNED` | `false` | Set to `true` only when an upstream website intentionally uses a self-signed certificate. |
+| `PROXY_TRUSTED_ORIGINS` | empty | Comma-separated HTTP(S) origins, e.g. `https://reports.example.org,http://127.0.0.1:8080`. No wildcards, paths or credentials. Empty disables website connections on this node. |
 
 ## Database and guild settings
 
@@ -106,5 +106,8 @@ Copy the [website environment template](../website-part/.env.example) to `websit
 - Keep bot settings, database credentials, session secrets, tokens and encryption keys on the server. Give the website's MySQL account the permissions needed for its schema.
 - Use HTTPS and secure cookies for production. Match `TRUST_PROXY` to the actual proxy path. Monitoring can probe `/healthz` for database availability.
 - New passwords require at least 8 characters, at most 72 UTF-8 bytes, and pass a common-password check. Existing bcrypt logins are supported. State-changing API requests check the request origin, and repeated login failures are throttled by the database account identity.
-- Only configure trusted targets for `/connect/<slug>/`. The proxy removes the website session cookie and renames conflicting upstream cookies per connection. Subpath routing preserves the configured base and matching cookie paths, and logout expires both aliases. If an old cookie conflicts after an upgrade, clear it for that connection and sign in again.
+- `/connect/<slug>/` runs upstream scripts **with the portal's origin and privileges**. Only list services you control and trust in full, including paths outside the mounted app. Use HTTPS unless the transport is otherwise protected. A path prefix is not a sandbox.
+- Set `PROXY_TRUSTED_ORIGINS` on every node, then restart. Scheme, host and port must match. Unlisted connections disappear from member lists and return 404, even for admins. Keep the public `Host` and overwrite `X-Forwarded-Proto` at the trusted gateway for HTTP and WebSocket requests.
+- TLS verification is mandatory. Replace `PROXY_ALLOW_SELF_SIGNED` with a valid certificate or set `NODE_EXTRA_CA_CERTS` to a trusted PEM CA file in the **process environment before Node starts**, not in a file loaded by dotenv after startup.
+- All upstream cookies now use a connection-specific prefix and path. Sign back into connected sites after upgrading. Apps that read unprefixed cookie names in JavaScript or register service workers need their own origin. Rewritten HTML is limited to 8 MiB after decompression; downloads and event streams are not buffered.
 - First-party responses carry CSP and other [security headers](../website-part/src/middleware/security_headers.js). Proxied third-party sites retain their upstream policy. Protected pages have a `noindex` policy and are listed in [robots.txt](../website-part/frontend/static/robots.txt). Remote workspaces have separate group, destination and credential-storage settings. [Remote access guide](remote-access.md)

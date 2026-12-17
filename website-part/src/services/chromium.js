@@ -8,7 +8,8 @@ const DEFAULT_WIDTH = 1280;
 const DEFAULT_HEIGHT = 720;
 const MAX_WIDTH = 1920;
 const MAX_HEIGHT = 1080;
-const CHROMIUM_WEBRTC_POLICY_FLAG = '--webrtc-ip-handling-policy=disable_non_proxied_udp';
+const WEBRTC_SWITCH = '--force-webrtc-ip-handling-policy';
+const CHROMIUM_WEBRTC_POLICY_FLAG = `${WEBRTC_SWITCH}=disable_non_proxied_udp`;
 
 class ChromiumInputError extends Error {
   constructor(message) {
@@ -107,8 +108,7 @@ async function verifyRemoteNetworkPolicy(browser) {
     const argumentsList = commandLine.arguments || [];
     const terminator = argumentsList.indexOf('--');
     const switches = terminator < 0 ? argumentsList : argumentsList.slice(0, terminator);
-    const effective = switches.filter(argument => argument === '--webrtc-ip-handling-policy'
-      || argument.startsWith('--webrtc-ip-handling-policy='))?.at(-1);
+    const effective = switches.findLast(argument => argument === WEBRTC_SWITCH || argument.startsWith(`${WEBRTC_SWITCH}=`));
     if (effective !== CHROMIUM_WEBRTC_POLICY_FLAG) throw new Error('WebRTC proxy policy is missing');
   } catch (_) {
     throw new ChromiumInputError(`Remote Chromium must run with --enable-automation and ${CHROMIUM_WEBRTC_POLICY_FLAG}`);

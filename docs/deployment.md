@@ -44,6 +44,8 @@ The hook requires `/usr/bin/pm2` and uses `/root/.pm2`. It backs up an existing 
 
 Build from the repository root. The [runtime Dockerfile](../website-part/Dockerfile) packages the committed frontend. The [root Dockerfile](../Dockerfile) rebuilds the frontend from source.
 
+Both images run as `node` (UID 1000). That user must be able to read mounted configuration and keys. Grant write access only to directories that require it, such as the Discord writer's settings directory. Do not make secrets world-readable.
+
 ```bash
 docker build --file website-part/Dockerfile --tag liulianbot-website:latest .
 ```

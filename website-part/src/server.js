@@ -5,12 +5,12 @@ const { createApp } = require('./app');
 const { buildListenOptions } = require('./config/server');
 const { buildSessionOptions } = require('./config/session');
 const { getPool, closePool } = require('./db');
-const { MySqlSessionStore } = require('./session_store');
+const { MySqlSessionStore } = require('./stores/session_store');
 const { createSessionConnections } = require('./services/session_connections');
 const { startGuildConfigSync } = require('./services/guild_config_sync');
-const { attachSshServer } = require('./ssh_server');
-const { attachRdpServer } = require('./rdp_socket');
-const { attachChromiumServer } = require('./chromium_server');
+const { attachSshServer } = require('./realtime/ssh_server');
+const { attachRdpServer } = require('./realtime/rdp_socket');
+const { attachChromiumServer } = require('./realtime/chromium_server');
 
 async function startServer() {
   await getPool();
@@ -76,6 +76,7 @@ async function startServer() {
   const sessionConnections = createSessionConnections(sessionStore);
   app.locals.sessionConnections = sessionConnections;
   const realtime = {
+    trustProxy: app.get('trust proxy fn'),
     sessionStore,
     sessionConnections,
     sessionCookieName: sessionOptions.name,
@@ -83,7 +84,7 @@ async function startServer() {
   };
   server.connectionProxyServer = connectionProxy.attachWebSocketServer(server, realtime);
   server.sshServer = attachSshServer(server, realtime);
-  server.rdpServer = attachRdpServer(server, { sessionMiddleware, sessionConnections });
+  server.rdpServer = attachRdpServer(server, { sessionMiddleware, sessionConnections, trustProxy: realtime.trustProxy });
   const chromiumServer = attachChromiumServer(server, realtime);
   server.sessionConnections = sessionConnections;
   server.chromiumServer = chromiumServer;

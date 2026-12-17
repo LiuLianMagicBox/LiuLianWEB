@@ -93,7 +93,7 @@ test('database-equivalent account spellings share canonical local and distribute
   const user = { id: 'u1', username: 'café', session_version: 0 };
   const resolve = resolveLoginAccount({ findUser: async () => user });
   const throttle = createLoginThrottle({ limit: 1 });
-  const { MySqlRateLimitStore } = require('../src/rate_limit_store');
+  const { MySqlRateLimitStore } = require('../src/stores/rate_limit_store');
   const distributed = new MySqlRateLimitStore('auth-account');
   const reqs = ['café', 'CAFE', 'cafe\u0301'].map(username => ({ body: { username } }));
   for (const req of reqs) {

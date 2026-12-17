@@ -11,12 +11,10 @@ const CSP_DIRECTIVES = Object.freeze([
   "frame-ancestors 'none'",
   "object-src 'none'",
   "script-src 'self'",
-  // React and the remote desktop views set element styles at runtime; allow the
-  // inline style attribute while still blocking injected <style> sources.
-  "style-src 'self' 'unsafe-inline'",
+  "style-src 'self'",
   "img-src 'self' data: https:",
   "font-src 'self' data:",
-  "connect-src 'self' ws: wss:",
+  "connect-src 'self'",
   "worker-src 'self' blob:",
   "manifest-src 'self'",
 ]);

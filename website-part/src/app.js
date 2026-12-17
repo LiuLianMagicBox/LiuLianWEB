@@ -5,7 +5,7 @@ const path = require('path');
 
 const { requirePageAuth } = require('./middleware/auth');
 const { buildTrustProxy } = require('./config/server');
-const { MySqlRateLimitStore } = require('./rate_limit_store');
+const { MySqlRateLimitStore } = require('./stores/rate_limit_store');
 const { AUTH_RATE_LIMIT } = require('./middleware/auth_rate_limit');
 const { createLoginThrottle, resolveLoginAccount, accountKey } = require('./middleware/login_throttle');
 const { originCheck } = require('./middleware/origin_check');
@@ -15,7 +15,7 @@ const { requirePageVisibility } = require('./middleware/page_visibility');
 const { requestContext } = require('./middleware/request_context');
 const { errorHandler } = require('./middleware/error_handler');
 const { securityHeaders } = require('./middleware/security_headers');
-const { referrerConnectionSlug } = require('./proxy_helpers');
+const { referrerConnectionSlug } = require('./proxy/rewrite');
 const { deviceLabel } = require('./services/session');
 
 const PUBLIC_DIR = path.join(__dirname, '..', 'public');
@@ -45,6 +45,7 @@ function sendPage(res, filename) {
 
 function createApp({ sessionOptions, sessionMiddleware, routers, env = process.env }) {
   const app = express();
+  app.disable('x-powered-by');
 
   // Security headers come first so even redirects and errors carry them.
   app.use(securityHeaders);

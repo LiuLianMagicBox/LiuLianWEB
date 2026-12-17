@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { originCheck, originMatchesHost } = require('../src/middleware/origin_check');
+const { originCheck, originMatchesHost, sameOriginRequest } = require('../src/middleware/origin_check');
 
 function request({ method = 'POST', path = '/', headers = {} } = {}) {
   const normalized = Object.fromEntries(
@@ -9,6 +9,7 @@ function request({ method = 'POST', path = '/', headers = {} } = {}) {
   return {
     method,
     path,
+    protocol: 'https',
     headers: normalized,
     get(name) {
       return normalized[name.toLowerCase()];
@@ -38,6 +39,18 @@ test('origin host matching understands ports and rejects opaque origins', () => 
   assert.equal(originMatchesHost('null', 'portal.example.org'), false);
 });
 
+test('upgrades only trust the forwarded protocol from a configured reverse proxy', () => {
+  const req = {
+    headers: { origin: 'https://portal.example', host: 'portal.example', 'x-forwarded-proto': 'https' },
+    socket: { remoteAddress: '127.0.0.1' },
+  };
+  assert.equal(sameOriginRequest(req), false);
+  assert.equal(sameOriginRequest(req, ip => ip === '127.0.0.1'), true);
+  req.headers.origin = 'http://portal.example';
+  assert.equal(sameOriginRequest(req, () => true), false);
+  assert.equal(sameOriginRequest(req), true);
+});
+
 test('safe methods and matching-origin writes pass through', () => {
   for (const method of ['GET', 'HEAD', 'OPTIONS']) {
     let called = false;
@@ -61,6 +74,9 @@ test('cross-site writes are rejected with 403', () => {
     { origin: 'https://evil.example', host: 'portal.example.org' },
     { origin: 'https://portal.example.org', host: 'portal.example.org', 'sec-fetch-site': 'cross-site' },
     { origin: 'null', host: 'portal.example.org' },
+    { origin: 'http://portal.example.org', host: 'portal.example.org' },
+    { origin: 'https://user@portal.example.org', host: 'portal.example.org' },
+    { 'sec-fetch-site': 'same-site' },
   ]) {
     const res = response();
     let called = false;

@@ -2,7 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 
 async function plugin() {
-  return import('../vite-plugins/html-head.mjs');
+  return import('../tools/vite/html-head.mjs');
 }
 
 test('page names are derived from the HTML filename', async () => {
@@ -13,13 +13,14 @@ test('page names are derived from the HTML filename', async () => {
 
 test('private pages are marked noindex and skip social preview tags', async () => {
   const { buildTags } = await plugin();
-  const tags = buildTags('admin', 'LiuLianBot - Admin Panel');
-  const attrs = name => tags.find(tag => tag.tag === 'meta' && tag.attrs.name === name)?.attrs;
-
-  assert.equal(attrs('robots').content, 'noindex, nofollow');
-  assert.equal(attrs('theme-color').content, '#1c6ba0');
-  assert.equal(attrs('description'), undefined);
-  assert.equal(tags.some(tag => tag.attrs.property === 'og:title'), false);
+  for (const page of ['admin', 'mail', 'cloudflare']) {
+    const tags = buildTags(page, page);
+    const attrs = name => tags.find(tag => tag.tag === 'meta' && tag.attrs.name === name)?.attrs;
+    assert.equal(attrs('robots').content, 'noindex, nofollow');
+    assert.equal(attrs('theme-color').content, '#1c6ba0');
+    assert.equal(attrs('description'), undefined);
+    assert.equal(tags.some(tag => tag.attrs.property === 'og:title'), false);
+  }
 });
 
 test('public pages get a description and social preview metadata', async () => {

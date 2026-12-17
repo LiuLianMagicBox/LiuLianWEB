@@ -2,7 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { loadConfig, buildPoolOptions } = require('../src/db/pool');
 const { buildTrustProxy } = require('../src/config/server');
-const { MySqlRateLimitStore } = require('../src/rate_limit_store');
+const { MySqlRateLimitStore } = require('../src/stores/rate_limit_store');
 
 test('environment database config requires an explicit account and database', () => {
   assert.throws(() => loadConfig({ DB_HOST: 'db.internal' }), /DB_USER/);

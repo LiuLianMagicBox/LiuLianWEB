@@ -1,17 +1,24 @@
 const express = require('express');
 const { createProxyMiddleware } = require('http-proxy-middleware');
 const { requireConnectionAccess } = require('../middleware/connection_auth');
-const { getConnectionAccessBySlug } = require('../db');
+const { getTrustedConnection } = require('../proxy/access');
+const { requestProtocol, sameOriginRequest } = require('../middleware/origin_check');
 const {
   referrerConnectionSlug,
   getUpstreamCookies,
-} = require('../proxy_helpers');
-const { getSessionId, getStoredSession } = require('../websocket_session');
+} = require('../proxy/rewrite');
+const { getSessionId, getStoredSession } = require('../realtime/websocket_session');
 
-const { forwardProxyResponse, rewriteResponseHeaders } = require('../proxy_response');
+const { forwardProxyResponse, rewriteResponseHeaders } = require('../proxy/response');
 
 const router = express.Router({ mergeParams: true });
 
+router.use((req, res, next) => {
+  if (!sameOriginRequest(req) || req.get('service-worker') || req.get('sec-fetch-dest') === 'serviceworker') {
+    return res.status(403).send('Forbidden');
+  }
+  next();
+});
 router.use(requireConnectionAccess);
 
 router.use((req, res, next) => {
@@ -29,21 +36,18 @@ function requestHeader(req, name) {
   return Array.isArray(value) ? value[0] : value;
 }
 
-function forwardedValue(value) {
-  return typeof value === 'string' ? value.split(',', 1)[0].trim() : value;
-}
-
 function setUpstreamRequestHeaders(proxyReq, req, websocket = false) {
   const cookies = getUpstreamCookies(proxyReq.getHeader('cookie'), req.params.slug, req.websiteSessionCookieName);
   if (cookies) proxyReq.setHeader('cookie', cookies);
   else proxyReq.removeHeader('cookie');
   proxyReq.setHeader('x-forwarded-prefix', `/connect/${req.params.slug}`);
-  const host = forwardedValue(requestHeader(req, 'x-forwarded-host')) || requestHeader(req, 'host');
-  const protocol = req.protocol
-    || forwardedValue(requestHeader(req, 'x-forwarded-proto'))
-    || (req.socket?.encrypted ? 'https' : 'http');
-  if (host) proxyReq.setHeader('x-forwarded-host', host);
-  if (protocol) proxyReq.setHeader('x-forwarded-proto', protocol);
+  for (const name of ['forwarded', 'x-forwarded-port', 'x-forwarded-for', 'x-real-ip', 'proxy-authorization']) {
+    proxyReq.removeHeader(name);
+  }
+  const client = req.ip || req.socket?.remoteAddress;
+  if (client) proxyReq.setHeader('x-forwarded-for', client);
+  proxyReq.setHeader('x-forwarded-host', requestHeader(req, 'host'));
+  proxyReq.setHeader('x-forwarded-proto', req.protocol || requestProtocol(req));
 
   const target = new URL(req.connectionTarget.target_url);
   const fallbackPath = `${target.pathname.replace(/\/$/, '')}${req.url || '/'}`;
@@ -53,7 +57,7 @@ function setUpstreamRequestHeaders(proxyReq, req, websocket = false) {
   if (proxyReq.getHeader('origin')) {
     proxyReq.setHeader('origin', target.origin);
   }
-  if (!websocket && proxyReq.getHeader('referer')) {
+  if (proxyReq.getHeader('referer')) {
     proxyReq.setHeader('referer', upstreamRequestUrl.href);
   }
   if (websocket) {
@@ -89,7 +93,7 @@ function applyUpstreamRootPath(req) {
   req.url = upstreamPath;
 }
 
-function createRedirectRootRelativeRequest(getAccessBySlug = getConnectionAccessBySlug) {
+function createRedirectRootRelativeRequest(getAccessBySlug = getTrustedConnection) {
   return async function redirectRootRelativeRequest(req, res, next) {
     const slug = referrerConnectionSlug(req);
     const userId = req.session?.user?.id;
@@ -117,16 +121,11 @@ function createRedirectRootRelativeRequest(getAccessBySlug = getConnectionAccess
 
 const redirectRootRelativeRequest = createRedirectRootRelativeRequest();
 
-function sanitizeUpstreamResponseHeaders(proxyRes) {
-  // Preserve upstream browser security policy headers.
-}
-
 const proxy = createProxyMiddleware({
   router: req => req.connectionTarget.target_url,
   changeOrigin: true,
-  xfwd: true,
   selfHandleResponse: true,
-  secure: process.env.PROXY_ALLOW_SELF_SIGNED !== 'true',
+  secure: true,
   proxyTimeout: 30000,
   timeout: 30000,
   on: {
@@ -164,8 +163,8 @@ router.use((req, res, next) => {
 router.use(proxy);
 
 function websocketRequest(req) {
-  const parsed = new URL(req.url, 'http://localhost');
-  const match = parsed.pathname.match(/^\/connect\/([a-z0-9](?:[a-z0-9-]{0,48}[a-z0-9])?)(?=\/|$)/i);
+  const parsed = URL.parse(req.url, 'http://localhost');
+  const match = parsed?.pathname.match(/^\/connect\/([a-z0-9](?:[a-z0-9-]{0,48}[a-z0-9])?)(?=\/|$)/i);
   if (!match) return null;
   const upstreamPath = parsed.pathname.slice(match[0].length) || '/';
   return {
@@ -175,8 +174,8 @@ function websocketRequest(req) {
 }
 
 function isSocketIoRequest(req) {
-  const parsed = new URL(req.url, 'http://localhost');
-  return parsed.pathname === '/socket.io/' || parsed.pathname === '/socket.io';
+  const path = req.url.split('?', 1)[0];
+  return path === '/socket.io/' || path === '/socket.io';
 }
 
 function rejectUpgrade(socket, statusCode, statusText) {
@@ -203,6 +202,7 @@ function attachWebSocketServer(server, options) {
     // can authenticate and handle them.
     if (!request) return;
     if (closed) return socket.destroy();
+    if (!sameOriginRequest(req, options.trustProxy)) return rejectUpgrade(socket, 403, 'Forbidden');
     sockets.add(socket);
     socket.once('close', () => sockets.delete(socket));
 
@@ -221,7 +221,7 @@ function attachWebSocketServer(server, options) {
         return;
       }
 
-      const access = await getConnectionAccessBySlug(request.slug, userId);
+      const access = await getTrustedConnection(request.slug, userId);
       if (closed || socket.destroyed) return socket.destroy();
       if (!access) {
         rejectUpgrade(socket, 404, 'Not Found');
@@ -233,6 +233,7 @@ function attachWebSocketServer(server, options) {
       }
 
       req.params = { slug: request.slug };
+      req.protocol = requestProtocol(req, options.trustProxy);
       req.websiteSessionCookieName = sessionCookieName;
       req.connectionTarget = access.connection;
       req.connectionUser = access.user;
@@ -260,7 +261,6 @@ router.isSocketIoRequest = isSocketIoRequest;
 router.applyUpstreamRootPath = applyUpstreamRootPath;
 router.createRedirectRootRelativeRequest = createRedirectRootRelativeRequest;
 router.redirectRootRelativeRequest = redirectRootRelativeRequest;
-router.sanitizeUpstreamResponseHeaders = sanitizeUpstreamResponseHeaders;
 router.setUpstreamRequestHeaders = setUpstreamRequestHeaders;
 
 module.exports = router;

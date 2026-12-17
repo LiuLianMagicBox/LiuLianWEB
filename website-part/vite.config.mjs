@@ -2,7 +2,7 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
-import { htmlHeadPlugin } from './vite-plugins/html-head.mjs';
+import { htmlHeadPlugin } from './tools/vite/html-head.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const frontend = resolve(here, 'frontend');
@@ -42,8 +42,9 @@ export default defineConfig({
     },
   },
   server: {
+    host: '127.0.0.1',
     port: 5173,
-    fs: { allow: [here, resolve(here, '../shared/website')] },
+    fs: { allow: [frontend, resolve(here, 'node_modules'), resolve(here, '../shared/website')] },
     proxy: {
       '/api': {
         target: process.env.WEBSITE_DEV_PROXY || 'http://127.0.0.1:3000',

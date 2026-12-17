@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { MySqlSessionStore } = require('../src/session_store');
+const { MySqlSessionStore } = require('../src/stores/session_store');
 
 function loadUsers(pool) {
   const poolModule = require('../src/db/pool');

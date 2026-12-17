@@ -1,4 +1,4 @@
-const { getConnectionAccessBySlug } = require('../db');
+const { getTrustedConnection } = require('../proxy/access');
 
 async function requireConnectionAccess(req, res, next) {
   if (!req.session || !req.session.user) {
@@ -10,7 +10,7 @@ async function requireConnectionAccess(req, res, next) {
   }
 
   try {
-    const result = await getConnectionAccessBySlug(req.params.slug, req.session.user.id);
+    const result = await getTrustedConnection(req.params.slug, req.session.user.id);
     if (!result) return res.status(404).send('Website connection not found');
     if (!result.allowed) return res.status(403).send('You do not have access to this website');
 

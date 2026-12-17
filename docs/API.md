@@ -25,7 +25,7 @@
   不帶瀏覽器來源標頭的原生／伺服器請求則不受影響。
 - 第一方回應都會帶上 `Content-Security-Policy`、`X-Content-Type-Options`、
   `X-Frame-Options`、`Referrer-Policy`、`Permissions-Policy` 等安全標頭；
-  `/connect/` 代理的外部網站會跳過這些標頭，避免破壞第三方頁面。
+  `/connect/` 保留受信任上游的 CSP，但移除網站層級的政策、CORS 及 service worker 授權標頭，並禁止快取。
 - Discord ID（guild、channel、user）必須是 15 至 20 位數字字串。
 
 ### 健康檢查
@@ -174,7 +174,7 @@ Discord 帳戶。
 | `GET` | `/api/connections` | 已登入 | `{ connections: [{ id, name, slug, description }] }` |
 | `GET` | `/api/mobile/connect/:slug` | 已登入 | `302` 重新導向至 `/connect/:slug/` |
 
-連線清單只包含已啟用、非 hidden，且使用者透過 admin、指定 group 或指定 user
+連線清單只包含來源列於 `PROXY_TRUSTED_ORIGINS`、已啟用、非 hidden，且使用者透過 admin、指定 group 或指定 user
 取得權限的項目。不存在的項目回應 `404`，沒有存取權回應 `403`。
 
 ### 管理員連線設定
@@ -191,11 +191,12 @@ Discord 帳戶。
 
 `target_url` 必須是 `http://` 或 `https://` 絕對 URL，不可含帳密、query 或
 fragment，並會標準化為以 `/` 結尾。`slug` 只接受小寫英數字及連字符，長度 1 至
-50。
+50。啟用連線時，來源未列於 `PROXY_TRUSTED_ORIGINS` 會回應 `400`。
 
 ### 代理路徑
 
-`/connect/:slug/` 會把 HTTP 請求及 WebSocket upgrade 代理到設定的 target。必須
+`/connect/:slug/` 只代理 `PROXY_TRUSTED_ORIGINS` 列出的來源，未列出時回應 `404`。
+瀏覽器的 HTTP 請求及 WebSocket upgrade 必須同源，否則回應 `403`。必須
 使用有效登入 session，並通過該連線的 user/group/admin 存取檢查。未登入為 `401`、
 找不到 slug 為 `404`、沒有權限為 `403`。target 的 HTML、Location、cookie 會由
 代理改寫以配合 `/connect/:slug/` 路徑。事件串流、下載及分段回應隨上游傳送，完整 HTML 頁面才會緩衝並改寫連結。撤銷登入會關閉該登入開啟嘅代理、SSH、WebRDP 及 Chromium 連線。
@@ -370,7 +371,7 @@ RDP 關閉或未啟用時，Socket.IO handshake 會失敗。
 ## 來源及維護
 
 若新增或修改 `website-part/src/routes`、`website-part/src/app.js`、
-`website-part/src/*_server.js` 或 `website-part/src/rdp_socket.js` 的對外路由／訊息，
+`website-part/src/realtime/` 或 `website-part/src/proxy/` 的對外路由／訊息，
 請同步更新本文件，並執行：
 
 ```bash

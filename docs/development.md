@@ -4,7 +4,7 @@
 
 ## Run the development servers
 
-Install dependencies with `npm ci` in `website-part` and configure the database and session secret from the [quick start](../README.md#quick-start). Run `npm run dev` for the Express API. In a second terminal in the same directory, run `npm run dev:frontend` for Vite hot reload. Vite uses port 5173 and proxies `/api` and `/connect`, including WebSocket requests under those paths, to `http://127.0.0.1:3000`. Set `WEBSITE_DEV_PROXY` to change the backend target.
+Install dependencies with `npm ci` in `website-part` and configure the database and session secret from the [quick start](../README.md#quick-start). Run `npm run dev` for the Express API. In a second terminal in the same directory, run `npm run dev:frontend` for Vite hot reload. Vite listens on `127.0.0.1:5173` and proxies `/api` and `/connect`, including WebSocket requests under those paths, to `http://127.0.0.1:3000`. Set `WEBSITE_DEV_PROXY` to change the backend target. Do not expose the dev server publicly.
 
 ## Build and test
 
@@ -15,6 +15,13 @@ npm run check
 ```
 
 Use `npm run check:js` for syntax, `npm run build` for the production frontend, or `npm test` for the Node and jsdom suites. Commit rebuilt `public/` files with any frontend changes. CI checks the build on Linux and Windows and exercises the R6 roller endpoints in the Linux runtime image. After changing the API contract, regenerate [OpenAPI](openapi.json) with `npm run docs:api` and update the [API reference](API.md).
+
+## Website layout
+
+- `src/routes/` and `src/middleware/` handle HTTP requests. `src/proxy/` contains upstream access, rewriting and streaming; `src/realtime/` handles SSH, WebRDP and Chromium connections.
+- `src/stores/` holds session and rate-limit storage. `src/db/` owns database queries and `src/services/` holds application logic.
+- `test/proxy/`, `test/realtime/`, `test/stores/` and `test/frontend/` group related tests. `tools/browser/` runs browser checks. `deploy/` keeps host-specific templates separate from application code.
+- CI audits both npm lockfiles, including development dependencies. Run `npm audit --package-lock-only --audit-level=low` here and in `deploy/clash-vps/` after dependency changes.
 
 ## Frontend layout
 
@@ -36,7 +43,7 @@ The website is a multi-page React application built with Vite:
   (dynamic `import()`) and renders them through `React.lazy`/`Suspense`, so the
   login and public share pages do not download the admin, RDP or file-browser
   chunks. `NotFoundPage`, `LoginPage` and `TermsPage` stay in the main bundle.
-- `vite-plugins/html-head.mjs` injects the shared `<head>` metadata (icons,
+- `tools/vite/html-head.mjs` injects the shared `<head>` metadata (icons,
   manifest, theme colour, social preview, and the `noindex` policy for private
   pages) at build time, so `frontend/*.html` only keeps the per-page title,
   stylesheets and entry script.
@@ -89,7 +96,7 @@ After building the frontend, run these commands from `website-part` with a local
 ```sh
 WEBSITE_BROWSER_PATH=/path/to/chrome npm run test:website-browser
 RDP_BROWSER_PATH=/path/to/chrome npm run test:rdp-browser
-CHROMIUM_TEST_BROWSER_PATH=/path/to/chrome node --test test/chromium_browser.test.js
+CHROMIUM_TEST_BROWSER_PATH=/path/to/chrome node --test test/realtime/chromium_browser.test.js
 ```
 
 The website smoke test uses local API fixtures and the production CSP to exercise desktop and mobile flows, navigation, retries, login and uploads. Set `WEBSITE_SCREENSHOT_DIR` to save screenshots outside the repository. The RDP smoke test runs a mock Socket.IO server and covers decoder startup, RLE rendering, focus, scaled pointer input, password clearing, cancellation and reconnection. Set `RDP_SCREENSHOT_PATH` to capture the desktop.

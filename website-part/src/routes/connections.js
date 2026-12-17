@@ -1,5 +1,5 @@
 const express = require('express');
-const { getAccessibleConnections } = require('../db');
+const { listTrustedConnections } = require('../proxy/access');
 const { requireApiAuth } = require('../middleware/auth');
 
 const router = express.Router();
@@ -8,7 +8,7 @@ router.use(requireApiAuth);
 
 router.get('/', async (req, res) => {
   try {
-    const connections = await getAccessibleConnections(req.session.user.id);
+    const connections = await listTrustedConnections(req.session.user.id);
     res.json({ connections });
   } catch (err) {
     console.error('[Connections] GET / error:', err);

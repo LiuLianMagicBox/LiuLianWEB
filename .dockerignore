@@ -12,6 +12,8 @@ shared/database/config.json
 discord-part
 docs
 logs
+website-part/deploy
+website-part/test
 README_HK.md
 start.sh
 *.log

@@ -6,7 +6,7 @@ LiuLianWEB is the member website for LiuLianBot. Members can link a Discord acco
 
 ## Quick start
 
-Use Node.js 20+ and MySQL 8+. CI and the Docker images use Node.js 22. Create the database and an application account with permission to run schema migrations. From the repository root, copy the two templates for a new installation.
+Use Node.js 22.12+ and MySQL 8+. CI and the Docker images use Node.js 22. Create the database and an application account with permission to run schema migrations. From the repository root, copy the two templates for a new installation.
 
 ```sh
 cp shared/database/config.example.json shared/database/config.json
@@ -24,6 +24,8 @@ npm start
 ```
 
 Open `http://127.0.0.1:3000`. The template selects that address, and the compiled frontend is included in the repository. For Discord integration, run LiuLianBot against the same database. On a new database, start the website first so it can create the tables the bot needs.
+
+**Upgrading a site with connected websites?** Set `PROXY_TRUSTED_ORIGINS` on each node before restarting. An empty list disables `/connect/`, including WebSockets. [Trust and cookie changes](docs/configuration.md)
 
 ## Guides
 

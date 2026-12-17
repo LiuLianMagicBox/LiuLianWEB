@@ -28,7 +28,7 @@
 
 ### 遠端工作區同 Clash
 
-- 映像沒有內建 Chromium。需要瀏覽器功能時設定每個節點可存取的 `CHROME_CDP_URL`；CDP 不可暴露於公開網路。非 loopback CDP 亦須填入 `CHROMIUM_PROXY_BIND_HOST`、`CHROMIUM_PROXY_ADVERTISED_HOST` 及 `CHROMIUM_PROXY_ALLOWED_CLIENT_IPS`，讓 Chrome 可回連各節點的工作階段代理及動態 TCP port；防火牆只容許列出的 Chrome 來源 IP。容器應使用可路由的私人網路或其他可達代理監聽 port 的部署，單靠 gateway 轉發 3000 不足以支援此回連。remote Chrome 須加 `--enable-automation` 及 `--webrtc-ip-handling-policy=disable_non_proxied_udp`；缺少設定或無法驗證政策會拒絕啟動。
+- 映像沒有內建 Chromium。需要瀏覽器功能時設定每個節點可存取的 `CHROME_CDP_URL`；CDP 不可暴露於公開網路。非 loopback CDP 亦須填入 `CHROMIUM_PROXY_BIND_HOST`、`CHROMIUM_PROXY_ADVERTISED_HOST` 及 `CHROMIUM_PROXY_ALLOWED_CLIENT_IPS`，讓 Chrome 可回連各節點的工作階段代理及動態 TCP port；防火牆只容許列出的 Chrome 來源 IP。容器應使用可路由的私人網路或其他可達代理監聽 port 的部署，單靠 gateway 轉發 3000 不足以支援此回連。remote Chrome 須加 `--enable-automation` 及 `--force-webrtc-ip-handling-policy=disable_non_proxied_udp`；缺少設定或無法驗證政策會拒絕啟動。
 - Clash 同步已有 MySQL 鎖，避免多節點同時同步。所有執行同步的節點需有相同的 `CLASH_SSH_PROFILES_FILE`、金鑰及 SSH 存取權限。若 profile 引用私鑰檔，亦需掛載到一致路徑。
 
 ### 公會設定寫入節點

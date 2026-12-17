@@ -15,7 +15,7 @@ for (const [modulePath, exports] of [
   const filename = require.resolve(modulePath);
   require.cache[filename] = { id: filename, filename, loaded: true, exports };
 }
-const { attachSshServer } = require('../src/ssh_server');
+const { attachSshServer } = require('../src/realtime/ssh_server');
 const { stopServer } = require('../src/server');
 const cookie = 'connect.sid=' + encodeURIComponent('s:' + signature.sign('test-session', 'test-secret'));
 const options = store => ({ sessionCookieName: 'connect.sid', sessionSecret: 'test-secret', sessionStore: store });

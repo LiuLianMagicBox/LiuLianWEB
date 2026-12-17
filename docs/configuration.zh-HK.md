@@ -15,7 +15,7 @@
 | `SESSION_COOKIE_NAME` | `connect.sid` | Session Cookie 名稱。 |
 | `SESSION_SECRET` | 必須設定 | 所有環境都需要至少 32 字元嘅隨機密碼，用來簽署 Session。 |
 | `TERMS_OF_SERVICE_REQUIRED` | `true` | 只有主機管理者毋須強制明確同意服務條款及資料儲存時先設為 `false`。 |
-| `PROXY_ALLOW_SELF_SIGNED` | `false` | 只有上游網站刻意使用自簽憑證時先設為 `true`。 |
+| `PROXY_TRUSTED_ORIGINS` | 留空 | 用逗號分隔完整 HTTP(S) 來源，例如 `https://reports.example.org,http://127.0.0.1:8080`。唔接受萬用字元、路徑或帳密。留空會停用呢個節點嘅網站連線。 |
 
 ## 資料庫同公會設定
 
@@ -106,5 +106,8 @@
 - 將 Bot 設定、資料庫密碼、Session secret、令牌同加密金鑰保存在伺服器。網站用嘅 MySQL 帳戶只需要該資料庫嘅相關權限。
 - 正式部署使用 HTTPS 同 secure Cookie，並按實際代理路徑設定 `TRUST_PROXY`。`/healthz` 可供監察系統查詢資料庫狀態。
 - 新密碼最少 8 個字元、最多 72 個 UTF-8 bytes，並會檢查常見弱密碼。登入沿用既有 bcrypt 記錄。變更狀態嘅 API 會核對來源，重複登入失敗會按資料庫帳戶身分限流。
-- `/connect/<slug>/` 只應指向受信任嘅服務。網站會排除主站 Session Cookie，並按連線重新命名衝突嘅上游 Cookie。代理保留已設定嘅子路徑及相關 Cookie 路徑。升級後如有舊 Cookie 衝突，可清除該連線嘅 Cookie 並重新登入。
+- `/connect/<slug>/` 載入嘅程式碼**同主站同源，擁有主站權限**。只列出你控制同完全信任嘅服務，包括掛載路徑以外嘅內容。除非傳輸另有保護，否則用 HTTPS。子路徑唔係隔離環境。
+- 每個節點設定好 `PROXY_TRUSTED_ORIGINS` 再重啟。協定、主機同埠必須相符。未列出嘅連線唔會喺會員清單顯示，管理員直接開啟亦會收到 404。受信任嘅入口代理須為 HTTP 同 WebSocket 保留公開 `Host` 並覆寫 `X-Forwarded-Proto`。
+- 上游必須通過 TLS 驗證。舊有 `PROXY_ALLOW_SELF_SIGNED` 已停用，改用有效憑證，或喺 **Node 啟動前**用程序環境變數 `NODE_EXTRA_CA_CERTS` 指定受信任嘅 PEM CA 檔案，唔可以等啟動後先由 dotenv 載入。
+- 所有上游 Cookie 都會加上連線專屬前綴同路徑。升級後請重新登入已連結網站。依賴 JavaScript 直接讀取原名 Cookie 或註冊 service worker 嘅服務需要獨立來源。需要改寫嘅 HTML 解壓後上限為 8 MiB，下載同事件串流唔會整份緩衝。
 - 主站會傳送 CSP 同其他[安全標頭](../website-part/src/middleware/security_headers.js)。第三方代理頁面保留上游策略。受保護頁面會加上 `noindex` 標記，並列入 [robots.txt](../website-part/frontend/static/robots.txt)。遠端工作區另有群組、目的地同憑證儲存設定。[遠端工作區指南](remote-access.zh-HK.md)

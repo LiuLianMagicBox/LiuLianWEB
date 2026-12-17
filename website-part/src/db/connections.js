@@ -48,7 +48,7 @@ async function getAccessibleConnections(userId) {
   const safeUserId = validateString(userId, 'user id');
   const p = await getPool();
   const [rows] = await p.execute(
-    `SELECT DISTINCT c.id, c.name, c.slug, c.description
+    `SELECT DISTINCT c.id, c.name, c.slug, c.description, c.target_url
      FROM website_connections c
      JOIN website_users wu ON wu.id = ?
      LEFT JOIN website_user_roles wur ON wur.user_id = wu.id

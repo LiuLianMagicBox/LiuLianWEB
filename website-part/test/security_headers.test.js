@@ -29,6 +29,8 @@ test('security headers are applied to first-party responses', () => {
   assert.equal(called, true);
   assert.equal(res.headers['content-security-policy'], CONTENT_SECURITY_POLICY);
   assert.match(res.headers['content-security-policy'], /frame-ancestors 'none'/);
+  assert.match(res.headers['content-security-policy'], /connect-src 'self';/);
+  assert.doesNotMatch(res.headers['content-security-policy'], /unsafe-inline|unsafe-eval/);
   assert.equal(res.headers['x-content-type-options'], 'nosniff');
   assert.equal(res.headers['x-frame-options'], 'DENY');
   assert.equal(res.headers['referrer-policy'], 'strict-origin-when-cross-origin');

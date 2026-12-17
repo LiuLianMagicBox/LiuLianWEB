@@ -86,7 +86,7 @@ only the website HTTP port is insufficient. Missing configuration fails closed.
 A loopback CDP tunnel to another machine also needs a proxy address and ports
 reachable from that machine.
 Launch remote Chrome with `--enable-automation` and
-`--webrtc-ip-handling-policy=disable_non_proxied_udp`; the website verifies
+`--force-webrtc-ip-handling-policy=disable_non_proxied_udp`; the website verifies
 the latter flag before opening a context. Local launches set this policy
 automatically. Keep browser hosts on a restricted network with outbound firewall
 rules as a boundary for traffic outside the supported proxy protocols.

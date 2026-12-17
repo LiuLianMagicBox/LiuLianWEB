@@ -4,7 +4,7 @@
 
 ## 啟動開發伺服器
 
-喺 `website-part` 執行 `npm ci`，並按[快速啟動](../README_HK.md#快速啟動)設定資料庫同 Session secret。用 `npm run dev` 啟動 Express API，再喺另一個終端機進入同一個目錄，執行 `npm run dev:frontend` 啟動 Vite 熱更新。Vite 使用 5173 埠，會將 `/api` 同 `/connect`（包括呢兩個路徑下嘅 WebSocket 請求）轉送到 `http://127.0.0.1:3000`。如後端喺其他位址，設定 `WEBSITE_DEV_PROXY`。
+喺 `website-part` 執行 `npm ci`，並按[快速啟動](../README_HK.md#快速啟動)設定資料庫同 Session secret。用 `npm run dev` 啟動 Express API，再喺另一個終端機進入同一個目錄，執行 `npm run dev:frontend` 啟動 Vite 熱更新。Vite 只監聽 `127.0.0.1:5173`，會將 `/api` 同 `/connect`（包括呢兩個路徑下嘅 WebSocket 請求）轉送到 `http://127.0.0.1:3000`。如後端喺其他位址，設定 `WEBSITE_DEV_PROXY`。唔好將開發伺服器對外開放。
 
 ## 建置同測試
 
@@ -16,13 +16,20 @@ npm run check
 
 要獨立執行其中一步，可用 `npm run check:js`、`npm run build` 或 `npm test`。前端有改動時，將重新建置嘅 `public/` 一併提交。CI 會喺 Linux 同 Windows 核對建置結果，並用 Linux runtime 映像測試 R6 抽選端點。更改 API 合約後，執行 `npm run docs:api` 重新產生 [OpenAPI](openapi.json)，並更新 [API 參考](API.md)。
 
+## 網站目錄
+
+- `src/routes/` 同 `src/middleware/` 處理 HTTP 請求。`src/proxy/` 負責上游授權、改寫同串流，`src/realtime/` 處理 SSH、WebRDP 同 Chromium 連線。
+- `src/stores/` 儲存登入狀態同限流記錄，`src/db/` 負責資料庫查詢，應用邏輯放喺 `src/services/`。
+- 測試按用途放喺 `test/proxy/`、`test/realtime/`、`test/stores/` 同 `test/frontend/`。瀏覽器測試工具放喺 `tools/browser/`，主機部署範本放喺 `deploy/`。
+- CI 會檢查兩份 npm 鎖定檔，包括開發依賴。更新套件後喺呢度同 `deploy/clash-vps/` 分別執行 `npm audit --package-lock-only --audit-level=low`。
+
 ## 前端目錄
 
 - `frontend/*.html` 為每個頁面保留獨立入口。Express 先核對權限，各入口再透過 `frontend/src/main.jsx` 掛載 React `App`。
 - 頁面放喺 `frontend/src/pages/`，共用導覽、分頁、對話框同通知放喺 `frontend/src/components/`，共用 hooks 放喺 `frontend/src/hooks/`。API、登入、Chromium 同 RDP 邏輯放喺 `frontend/src/lib/`。
 - `frontend/static/` 提供 CSS、圖示、manifest 同 Socket.IO／WebRDP 資源。Vite 將呢啲檔案複製到 `public/`，並將 React 程式打包到 `public/assets/`。
 - `App.jsx` 嘅 `PAGE_LOADERS` 用動態 import 載入較大頁面；登入、條款同 404 保留喺主 bundle。`ErrorBoundary` 會喺個別頁面出錯時提供重試。
-- `vite-plugins/html-head.mjs` 會加入共用 metadata 同私人頁面嘅 `noindex` 標記。翻譯放喺 `frontend/src/locales/zh-HK.mjs` 同 `zh-CN.mjs`。介面文字用 `t()`，帶參數並保存在狀態嘅通知用 `message()`。
+- `tools/vite/html-head.mjs` 會加入共用 metadata 同私人頁面嘅 `noindex` 標記。翻譯放喺 `frontend/src/locales/zh-HK.mjs` 同 `zh-CN.mjs`。介面文字用 `t()`，帶參數並保存在狀態嘅通知用 `message()`。
 
 ### 共用樣式同導覽
 
@@ -37,7 +44,7 @@ npm run check
 ```sh
 WEBSITE_BROWSER_PATH=/path/to/chrome npm run test:website-browser
 RDP_BROWSER_PATH=/path/to/chrome npm run test:rdp-browser
-CHROMIUM_TEST_BROWSER_PATH=/path/to/chrome node --test test/chromium_browser.test.js
+CHROMIUM_TEST_BROWSER_PATH=/path/to/chrome node --test test/realtime/chromium_browser.test.js
 ```
 
 網站測試使用本機 API 測試資料同正式 CSP，涵蓋桌面及手機操作、導覽、重試、登入同上傳。可設定 `WEBSITE_SCREENSHOT_DIR` 將截圖存到倉庫以外。RDP 測試以模擬 Socket.IO 伺服器檢查解碼器啟動、RLE 畫面、焦點、縮放座標、密碼清除、取消同重新連線。需要桌面截圖時設定 `RDP_SCREENSHOT_PATH`。

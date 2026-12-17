@@ -1,7 +1,7 @@
 const express = require('express');
 const { rateLimit } = require('express-rate-limit');
 const { findUserById, getVisiblePageKeys } = require('../db');
-const { MySqlRateLimitStore } = require('../rate_limit_store');
+const { MySqlRateLimitStore } = require('../stores/rate_limit_store');
 const { termsRequired } = require('../services/terms_config');
 const { mailConfig, createMailuClient } = require('../services/mailu');
 const { createRepository } = require('../db/mailboxes');

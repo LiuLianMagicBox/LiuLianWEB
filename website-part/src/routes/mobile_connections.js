@@ -1,5 +1,5 @@
 const express = require('express');
-const { getConnectionAccessBySlug } = require('../db');
+const { getTrustedConnection } = require('../proxy/access');
 const { requireApiAuth } = require('../middleware/auth');
 
 const router = express.Router();
@@ -16,7 +16,7 @@ router.use(requireApiAuth);
 
 router.get('/connections/:slug', async (req, res, next) => {
   try {
-    const access = await getConnectionAccessBySlug(req.params.slug, req.session.user.id);
+    const access = await getTrustedConnection(req.params.slug, req.session.user.id);
     if (!access) return res.status(404).json({ error: 'Website connection not found' });
     if (!access.allowed) return res.status(403).json({ error: 'Website connection access denied' });
     const { id, name, slug, description } = access.connection;
@@ -32,7 +32,7 @@ function proxiedConnectionPath(slug) {
 
 router.get('/connect/:slug', async (req, res) => {
   try {
-    const access = await getConnectionAccessBySlug(req.params.slug, req.session.user.id);
+    const access = await getTrustedConnection(req.params.slug, req.session.user.id);
     if (!access) {
       return res.status(404).json({ error: 'Website connection not found' });
     }
