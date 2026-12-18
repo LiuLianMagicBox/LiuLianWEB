@@ -1,6 +1,6 @@
 import { t, useLocale } from '../lib/i18n.mjs';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { requestJSON } from '../lib/apiClient.mjs';
+import { useWebsiteConnections } from '../hooks/useWebsiteConnections.mjs';
 import { logout } from '../lib/authStore.mjs';
 import { useAuth } from '../hooks/useAuth.mjs';
 import { usePageVisibility } from '../hooks/usePageVisibility.mjs';
@@ -53,7 +53,7 @@ function isActiveLink(pathname, href) {
 }
 
 function isVisibleControl(node) {
-  if (node.closest('[hidden], [inert]')) return false;
+  if (node.closest('[hidden], [inert], [aria-disabled="true"]')) return false;
   for (let current = node; current; current = current.parentElement) {
     const style = node.ownerDocument.defaultView?.getComputedStyle(current);
     if (style?.display === 'none' || style?.visibility === 'hidden') return false;
@@ -78,12 +78,12 @@ export function NavBar({
   const [logoutState, setLogoutState] = useState({ busy: false, message: '', error: false });
   // Only one sidebar section is open at a time.
   const [openMenu, setOpenMenu] = useState('');
-  const [connections, setConnections] = useState({ status: 'idle', items: [] });
   const navElementRef = useRef(null);
   const menuToggles = useRef({});
   const pendingMenuFocus = useRef(null);
   const [mobileDrawerHidden, setMobileDrawerHidden] = useState(false);
   const dropdownOpen = openMenu === 'websites';
+  const { connections, retry } = useWebsiteConnections(signedIn && dropdownOpen && !mobileDrawerHidden, user?.id);
 
   // A translated-off-canvas drawer must not remain in the keyboard order. The
   // desktop sidebar stays interactive, so the state is driven by the media
@@ -151,7 +151,12 @@ export function NavBar({
     }
     const items = [...(menu?.querySelectorAll('[role="menuitem"]') || [])]
       .filter(isVisibleControl);
-    if (!items.length) return;
+    if (!items.length) {
+      if (connections.status === 'ready' && !connections.items.some(item => item.issue === 'Loading...')) {
+        pendingMenuFocus.current = null;
+      }
+      return;
+    }
     pendingMenuFocus.current = null;
     (edge === 'last' ? items.at(-1) : items[0]).focus();
   }, [openMenu, connections]);
@@ -159,19 +164,6 @@ export function NavBar({
   const toggleMenuSection = key => {
     pendingMenuFocus.current = null;
     setOpenMenu(current => (current === key ? '' : key));
-  };
-
-  const loadConnections = () => {
-    if (!['idle', 'error'].includes(connections.status)) return;
-    setConnections({ status: 'loading', items: [] });
-    requestJSON('/api/connections')
-      .then(data => setConnections({ status: 'ready', items: data?.connections || [] }))
-      .catch(() => setConnections({ status: 'error', items: [] }));
-  };
-
-  const toggleWebsites = () => {
-    toggleMenuSection('websites');
-    if (!dropdownOpen) loadConnections();
   };
 
   const onNavKeyDown = event => {
@@ -196,7 +188,6 @@ export function NavBar({
         pendingMenuFocus.current = edge;
         setOpenMenu(toggleKey);
       }
-      if (toggleKey === 'websites') loadConnections();
       return;
     }
     const menu = event.target.closest('[role="menu"]');
@@ -296,7 +287,7 @@ export function NavBar({
               aria-expanded={dropdownOpen}
               aria-controls="websiteDropdownMenu"
               aria-haspopup="menu"
-              onClick={toggleWebsites}
+              onClick={() => toggleMenuSection('websites')}
             >
               <Icon name="link" />
               <span className="nav-label">{t("Connected websites")}</span>
@@ -313,23 +304,27 @@ export function NavBar({
                 <div className="nav-dropdown-status">{t("No websites available")}</div>
               )}
               {connections.status === 'error' && (
-                <div className="nav-dropdown-status nav-dropdown-error" role="status">{t("Unable to load websites")}<button className="btn btn-sm btn-outline" type="button" role="menuitem" onClick={loadConnections}>{t("Retry")}</button>
+                <div className="nav-dropdown-status nav-dropdown-error" role="status">{t("Unable to load websites")}<button className="btn btn-sm btn-outline" type="button" role="menuitem" onClick={retry}>{t("Retry")}</button>
                 </div>
               )}
-              {connections.status !== 'ready' && connections.status !== 'error' && (
+              {connections.status === 'loading' && (
                 <div className="nav-dropdown-status">{t("Loading...")}</div>
               )}
-              {connections.status === 'ready' && connections.items.map(connection => (
+              {connections.items.map(({ name, href, issue }) => (
                 <a
-                  key={connection.slug}
+                  key={href}
                   className="nav-link nav-menu-link"
-                  href={`/connect/${encodeURIComponent(connection.slug)}/`}
+                  href={issue ? undefined : href}
+                  aria-disabled={issue ? 'true' : undefined}
+                  tabIndex={issue ? -1 : undefined}
+                  title={issue ? `${name} — ${t(issue)}` : name}
                   role="menuitem"
                   target="_blank"
                   rel="noopener"
                 >
-                  <Icon name="external" />
-                  <span className="nav-label">{connection.name}</span>
+                  <Icon name={issue ? 'globe' : 'external'} />
+                  <span className="nav-label">{name}</span>
+                  {issue && <small className="nav-label">{t(issue)}</small>}
                 </a>
               ))}
             </div>

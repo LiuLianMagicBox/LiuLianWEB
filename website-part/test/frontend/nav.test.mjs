@@ -3,7 +3,7 @@ import test from 'node:test';
 
 import { NavBar } from '../../frontend/src/components/NavBar.jsx';
 import { authState } from '../../frontend/src/lib/authStore.mjs';
-import { click, flush, mockFetch, render, setupDom, stubLocation } from '../support/react.mjs';
+import { click, flush, mockFetch, press, render, setupDom, stubLocation } from '../support/react.mjs';
 
 const PAGES = {
   roller: true,
@@ -14,7 +14,7 @@ const PAGES = {
   'vless-tunnel': true,
 };
 
-function setup({ me, pages = PAGES, connections = { connections: [] }, location } = {}) {
+function setup({ me, pages = PAGES, connections = { connections: [] }, websites = {}, location } = {}) {
   authState.reset();
   const locationRef = location || stubLocation();
   const dom = setupDom('<div id="root"></div>', { location: locationRef });
@@ -23,6 +23,7 @@ function setup({ me, pages = PAGES, connections = { connections: [] }, location 
     'GET /api/page-visibility': { payload: { pages } },
     'GET /api/connections': { payload: connections },
     'POST /api/auth/logout': { payload: { success: true } },
+    ...websites,
   });
 
   return {
@@ -74,10 +75,14 @@ test('signed-in admins get account, admin and connected website menus', async ()
         { slug: '/connect/evil?x=1', name: '<img src=x onerror=alert(1)>' },
       ],
     },
+    websites: {
+      'HEAD /connect/internal-dashboard/': { status: 200 },
+      'HEAD /connect/%2Fconnect%2Fevil%3Fx%3D1/': { status: 200 },
+    },
   });
 
+  const view = render(<NavBar pathname="/index.html" />);
   try {
-    render(<NavBar pathname="/index.html" />);
     await flush();
 
     assert.equal(document.getElementById('navUsername').textContent, 'alice');
@@ -129,6 +134,95 @@ test('signed-in admins get account, admin and connected website menus', async ()
     assert.equal(links[1].getAttribute('href').startsWith('/connect/'), true);
     assert.equal(links[1].getAttribute('href').includes('<'), false);
   } finally {
+    view.unmount();
+    teardown();
+  }
+});
+
+test('the website menu disables only failing hosts and skips them during keyboard navigation', async () => {
+  const { document, teardown } = setup({
+    me: { loggedIn: true, user: { id: 1, username: 'alice' } },
+    connections: { connections: ['private', 'docs', 'closed', 'lost', 'legacy', 'missing'].map(slug => ({ slug, name: slug })) },
+    websites: {
+      'HEAD /connect/private/': { status: 403 },
+      'HEAD /connect/docs/': { status: 200 },
+      'HEAD /connect/closed/': { status: 502 },
+      'HEAD /connect/lost/': () => { throw new TypeError('Connection reset'); },
+      'HEAD /connect/legacy/': { status: 405 },
+      'GET /connect/legacy/': { status: 200 },
+      'HEAD /connect/missing/': { status: 404 },
+    },
+  });
+  const view = render(<NavBar />);
+  try {
+    await flush();
+    const toggle = document.querySelector('.nav-dropdown-toggle');
+    toggle.focus();
+    press(toggle, 'ArrowDown');
+    await flush();
+
+    const menu = document.getElementById('websiteDropdownMenu');
+    const disabled = [...menu.querySelectorAll('[aria-disabled="true"]')];
+    assert.deepEqual(disabled.map(node => node.querySelector('.nav-label').textContent), ['private', 'closed', 'lost', 'missing']);
+    assert.ok(disabled.every(node => !node.hasAttribute('href') && node.tabIndex < 0));
+    assert.match(disabled[0].textContent, /Access denied/);
+    assert.equal(document.activeElement.getAttribute('href'), '/connect/docs/');
+    press(document.activeElement, 'ArrowDown');
+    assert.equal(document.activeElement.getAttribute('href'), '/connect/legacy/');
+    press(document.activeElement, 'ArrowDown');
+    assert.equal(document.activeElement.getAttribute('href'), '/connect/docs/');
+  } finally {
+    view.unmount();
+    teardown();
+  }
+});
+
+test('open website menus detect disconnects and recovery, and closing cancels outstanding checks', async t => {
+  t.mock.timers.enable({ apis: ['setInterval'] });
+  let status = 200;
+  let resolveSlow;
+  const { document, fetchMock, teardown } = setup({
+    me: { loggedIn: true, user: { id: 1, username: 'alice' } },
+    connections: { connections: [{ slug: 'nas', name: 'NAS' }, { slug: 'slow', name: 'Slow' }] },
+    websites: {
+      'HEAD /connect/nas/': () => ({ status }),
+      'HEAD /connect/slow/': () => new Promise(resolve => { resolveSlow = resolve; }),
+    },
+  });
+  Object.defineProperty(document, 'hidden', { value: false, configurable: true });
+  const view = render(<NavBar />);
+  try {
+    await flush();
+    const toggle = document.querySelector('.nav-dropdown-toggle');
+    click(toggle);
+    await flush();
+    const [nas, slow] = document.querySelectorAll('#websiteDropdownMenu [role="menuitem"]');
+    assert.equal(nas.getAttribute('href'), '/connect/nas/', 'slow checks do not block other websites');
+    assert.equal(slow.getAttribute('aria-disabled'), 'true');
+    resolveSlow({ status: 503 });
+    await flush();
+
+    status = 502;
+    t.mock.timers.tick(30_000);
+    await flush();
+    assert.equal(nas.hasAttribute('href'), false);
+    assert.equal(nas.getAttribute('aria-disabled'), 'true');
+    resolveSlow({ status: 200 });
+    await flush();
+
+    status = 200;
+    t.mock.timers.tick(30_000);
+    await flush();
+    assert.equal(nas.getAttribute('href'), '/connect/nas/');
+    assert.equal(nas.hasAttribute('aria-disabled'), false);
+    const pending = fetchMock.callsTo('HEAD', '/connect/slow/').at(-1).options.signal;
+    click(toggle);
+    assert.equal(pending.aborted, true);
+    t.mock.timers.tick(30_000);
+    await flush();
+    assert.equal(fetchMock.callsTo('HEAD', '/connect/nas/').length, 3);
+  } finally {
+    view.unmount();
     teardown();
   }
 });

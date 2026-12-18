@@ -17,6 +17,7 @@ function setupNav({ connections = { payload: { connections: [] } }, mobile = fal
     'GET /api/auth/me': { payload: { loggedIn: true, user: { username: 'alice', role: 'admin', remoteAvailable: false } } },
     'GET /api/page-visibility': { payload: { pages: { remote: true, chromium: true, 'vless-tunnel': true } } },
     'GET /api/connections': connections,
+    'HEAD /connect/grafana/': { status: 200 },
   });
   const mounted = render(<NavBar mobileOpen={mobile} />);
   return {

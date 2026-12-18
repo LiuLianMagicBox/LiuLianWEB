@@ -17,6 +17,8 @@ Administrators manage users, groups and connection grants in **Admin Panel**. A 
 
 **Admin Panel → Page Visibility** controls the audience for configurable pages and their links in the sidebar and dashboard. Feature permissions still apply. An authorised user can open a hidden website connection directly at `/connect/<slug>/`. Connections support HTTP and WebSocket traffic, including streamed events, files and byte ranges. [API and WebSocket reference](API.md)
 
+Open **Connected websites** in the sidebar to check each site. If a site is offline, times out or denies access (HTTP 403), its name stays visible but the link is disabled. The menu checks again every 30 seconds while visible and restores links automatically. Close and reopen it to check immediately.
+
 ## Discord accounts, events and guilds
 
 1. Generate a link code under **Account** and run `>link <code>` in Discord. The code is single-use and expires after ten minutes.

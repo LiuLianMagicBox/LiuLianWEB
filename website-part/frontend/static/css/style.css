@@ -353,6 +353,9 @@ legend { padding: 0 6px; color: var(--text-soft); }
 [aria-expanded='true'] .dropdown-chevron { transform: rotate(180deg); }
 .nav-dropdown-menu { margin: 4px 0 8px 21px; padding-left: 6px; border-left: 1px solid var(--border-strong); }
 .nav-menu-link { font-size: .88rem; padding: 8px; gap: 8px; }
+.nav-menu-link[aria-disabled='true'] { color: var(--text-muted); cursor: not-allowed; background: transparent; }
+.nav-menu-link[aria-disabled='true'] > .icon { color: inherit; }
+.nav-menu-link small { margin-left: auto; text-align: end; }
 .nav-dropdown-status, .nav-auth-status { color: var(--text-muted); padding: 8px; font-size: .85rem; }
 .nav-dropdown-error { display: grid; gap: 8px; color: var(--error); }
 .sidebar-foot { margin-top: auto; border-top: 1px solid var(--border); padding-top: 12px; }
