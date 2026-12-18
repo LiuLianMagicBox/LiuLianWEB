@@ -72,6 +72,10 @@ function screenSize(value = {}) {
   return { width, height };
 }
 
+function chromiumSessionTimeout(env) {
+  return Math.max(60000, Number(env.CHROMIUM_SESSION_TIMEOUT_MS) || 1800000);
+}
+
 function chromiumConfig(env = process.env) {
   const candidates = process.platform === 'win32'
     ? [
@@ -83,7 +87,7 @@ function chromiumConfig(env = process.env) {
   return {
     executablePath: String(env.CHROME_EXECUTABLE_PATH || '').trim() || detectedPath,
     cdpUrl: String(env.CHROME_CDP_URL || '').trim() || undefined,
-    sessionTimeoutMs: Math.max(60000, Number(env.CHROMIUM_SESSION_TIMEOUT_MS) || 1800000),
+    sessionTimeoutMs: chromiumSessionTimeout(env),
   };
 }
 
@@ -259,6 +263,7 @@ module.exports = {
   CHROMIUM_WEBRTC_POLICY_FLAG,
   ChromiumInputError,
   chromiumConfig,
+  chromiumSessionTimeout,
   dispatchInput,
   launchChromiumPage,
   normalizeStartUrl,

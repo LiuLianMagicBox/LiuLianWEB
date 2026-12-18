@@ -111,6 +111,53 @@ test('opens a CDP screencast socket, draws frames and resolves on ready', async 
   assert.deepEqual(states.at(-1), { state: 'ready', message: 'Chromium 已連線。' });
 });
 
+test('RFB owns the authenticated socket and resolves the open only after connecting', async () => {
+  const desktop = {};
+  let rfb;
+  class Viewer extends window.EventTarget {
+    constructor(element, socket) {
+      super();
+      assert.equal(element, desktop);
+      assert.deepEqual(socket.sent.map(message => message.type), ['open']);
+      this.socket = socket;
+      rfb = this;
+    }
+    focus() { this.focused = true; }
+    disconnect() { this.dispatchEvent(new Event('disconnect')); }
+  }
+  const { session, states } = sessionFactory({ desktop, loadRfb: async () => ({ default: Viewer }) });
+  const opened = session.open('https://example.com/');
+  const socket = FakeWebSocket.instances[0];
+  socket.open();
+  socket.message({ type: 'vnc' });
+  await flush();
+  assert.equal(rfb.socket, socket);
+  assert.deepEqual(socket.sent.at(-1), { type: 'vnc-ready' });
+  assert.equal(states.at(-1).state, 'desktop');
+  rfb.dispatchEvent(new Event('connect'));
+  assert.equal(await opened, 'https://example.com/');
+  assert.equal(rfb.focused, true);
+  rfb.disconnect();
+  assert.equal(states.at(-1).state, 'closed');
+  assert.equal(session.socket, null);
+});
+
+test('closing during noVNC loading prevents a late desktop from starting', async () => {
+  const loading = Promise.withResolvers();
+  const { session } = sessionFactory({ loadRfb: () => loading.promise });
+  const opened = session.open('https://example.com/');
+  const socket = FakeWebSocket.instances[0];
+  socket.open();
+  socket.message({ type: 'vnc' });
+  session.destroy();
+  await assert.rejects(opened, { name: 'AbortError' });
+  let attached = false;
+  loading.resolve({ default: class { constructor() { attached = true; } } });
+  await flush();
+  assert.equal(attached, false);
+  assert.deepEqual(socket.sent.map(message => message.type), ['open']);
+});
+
 test('socket errors reject the open call and report an error state', async () => {
   const { session, states } = sessionFactory();
 

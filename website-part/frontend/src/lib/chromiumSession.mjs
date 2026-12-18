@@ -44,19 +44,23 @@ export function canvasPoint(canvas, event) {
   };
 }
 
-// Owns the server side Chromium screencast socket. The React page only renders
-// the address bar, the canvas and the input handlers.
+// The server selects CDP or an RFB handoff on the authenticated socket.
 export class ChromiumSession {
   constructor(canvas, {
     WebSocketImpl = globalThis.WebSocket,
     ImageImpl = globalThis.Image,
     locationRef = globalThis.location,
+    desktop = null,
+    loadRfb = () => import('@novnc/novnc'),
     onState = () => {},
   } = {}) {
     this.canvas = canvas;
     this.WebSocketImpl = WebSocketImpl;
     this.ImageImpl = ImageImpl;
     this.locationRef = locationRef;
+    this.desktop = desktop;
+    this.loadRfb = loadRfb;
+    this.rfb = null;
     this.onState = onState;
     this.socket = null;
     this.opening = 0;
@@ -97,6 +101,8 @@ export class ChromiumSession {
     }
     const socket = this.socket;
     this.socket = null;
+    this.rfb?.disconnect();
+    this.rfb = null;
     socket?.close();
     const ctx = this.canvas?.getContext?.('2d');
     ctx?.clearRect(0, 0, this.canvas.width, this.canvas.height);
@@ -126,6 +132,34 @@ export class ChromiumSession {
         if (error) reject(error);
         else resolve(value);
       };
+      const attachDesktop = async () => {
+        this.onState({ state: 'desktop', message: 'Opening Chromium desktop…' });
+        const { default: RFB } = await this.loadRfb();
+        if (!current() || socket.readyState !== 1) return;
+
+        // RFB takes ownership of onmessage, onerror and onclose. Only start
+        // the desktop once those handlers can consume the first RFB bytes.
+        const rfb = new RFB(this.desktop, socket, { shared: false });
+        this.rfb = rfb;
+        rfb.scaleViewport = true;
+        rfb.addEventListener('connect', () => {
+          if (!current()) return;
+          rfb.focus();
+          this.onState({ state: 'ready', message: 'Chromium desktop connected.' });
+          finish(null, url);
+        });
+        rfb.addEventListener('credentialsrequired', () => rfb.disconnect());
+        rfb.addEventListener('disconnect', () => {
+          if (!current()) return;
+          this.rfb = null;
+          this.socket = null;
+          const failed = this.pendingOpen === pending;
+          const message = failed ? 'Unable to open the Chromium desktop.' : 'Desktop session ended.';
+          this.onState({ state: failed ? 'error' : 'closed', message });
+          finish(new Error(message));
+        });
+        socket.send(JSON.stringify({ type: 'vnc-ready' }));
+      };
       socket.onopen = () => {
         if (!current()) return;
         socket.send(JSON.stringify({
@@ -142,7 +176,15 @@ export class ChromiumSession {
           return;
         }
         if (message.type === 'status' && message.status === 'opening') return;
-        if (message.type === 'frame') {
+        if (message.type === 'vnc') {
+          attachDesktop().catch(() => {
+            if (!current()) return;
+            const message = 'Unable to open the Chromium desktop.';
+            this.onState({ state: 'error', message });
+            finish(new Error(message));
+            this.destroy();
+          });
+        } else if (message.type === 'frame') {
           this.drawFrame(message, requestId);
         } else if (message.type === 'ready') {
           this.onState({ state: 'ready', message: 'Chromium 已連線。' });
@@ -151,6 +193,7 @@ export class ChromiumSession {
           const error = new Error(message.message || 'Chromium session failed');
           this.onState({ state: 'error', message: error.message });
           finish(error);
+          this.destroy();
         }
       };
       socket.onerror = () => {

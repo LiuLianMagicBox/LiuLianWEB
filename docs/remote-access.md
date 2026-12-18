@@ -68,6 +68,38 @@ profile list response or stored in localStorage.
 
 ## Chromium workspace
 
+### Full window with noVNC (Debian 13, amd64)
+
+Open `/chromium.html` and enter an HTTP(S) address. Use the remote Chromium
+address bar, tabs and menus inside the desktop. Ending the session, signing
+out or losing the connection discards the desktop, including its profile.
+Downloads, printing and clipboard sharing with the host are disabled.
+
+The website checks the signed session and Chromium page visibility. Each
+connection starts a separate unprivileged desktop with private process, network
+and filesystem views. TigerVNC has no TCP listener; the browser connects through
+the website's existing WebSocket. The desktop's only outbound path is its own
+website HTTP/CONNECT proxy. Private destinations still need `CHROMIUM_ALLOWED_HOSTS`.
+
+On the website host, install the prerequisites and pass the dedicated website
+process's **host** user or numeric UID (with its primary group) to the installer:
+
+```sh
+sudo apt-get install --no-install-recommends chromium tigervnc-standalone-server openbox xauth socat python3 fonts-liberation fonts-noto-cjk fonts-noto-color-emoji
+sudo sh website-part/deploy/chromium-vnc/install.sh WEBSITE_USER
+```
+
+For Docker, bind mount `/run/liulian-vnc:/run/liulian-vnc:rw` into the website
+container only. Set `CHROMIUM_VNC_DIR=/run/liulian-vnc` and restart the website.
+Do not publish VNC or CDP ports. Confirm `systemctl is-active liulian-vnc.socket`;
+`liulian-vnc@*.service` instances exist only while connected. A node allows
+eight desktops and two per account. `CHROMIUM_SESSION_TIMEOUT_MS` limits each
+session (30 minutes by default); the host stops it after at most two hours.
+An unavailable desktop fails closed. To switch back, unset `CHROMIUM_VNC_DIR`
+and configure CDP before restarting the website.
+
+### Page-only CDP mode (default)
+
 The Chromium page uses Puppeteer with Chrome DevTools Protocol (CDP) screencasting. The website server launches a headless Chrome/Chromium process, sends JPEG screencast frames over an authenticated WebSocket, and forwards browser input events back through CDP. Install Chrome or Chromium on the server; set `CHROME_EXECUTABLE_PATH` when the executable is not on `PATH`. On OpenWrt, where Chromium may not be available in the configured feed, set `CHROME_CDP_URL` to a Chrome DevTools endpoint on another machine instead. Each session owns an isolated BrowserContext, so cookies and localStorage are not shared with other users or retained after closing. The context and website CDP connection close when the WebSocket ends, expires or is replaced; an externally managed Chrome process keeps running. Administrators can still use Admin > Page Visibility to decide which users or groups can see the Chromium page.
 
 Each BrowserContext uses its own HTTP/CONNECT proxy for HTTP(S) and WebSocket

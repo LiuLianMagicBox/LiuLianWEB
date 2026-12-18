@@ -46,6 +46,7 @@
 
 | 變數 | 範本／預設 | 用途 |
 | --- | --- | --- |
+| `CHROMIUM_VNC_DIR` | 空白 | [noVNC 完整視窗](remote-access.zh-HK.md#chromium-工作區)。掛載本機桌面 socket 後先填 `/run/liulian-vnc`。設定後會取代 CDP，啟動失敗亦唔會退回 CDP。 |
 | `CHROME_EXECUTABLE_PATH` | 空白 | 如果 Chrome/Chromium 唔喺 `PATH`，請填入執行檔路徑。 |
 | `CHROME_CDP_URL` | 空白 | 可選嘅遠端 Chrome DevTools endpoint，例如 `http://browser.example.org:9222`；設定後網站會連去遠端 Chrome，而唔會喺本機啟動。 |
 | `CHROMIUM_ALLOWED_HOSTS` | 空白 | 明確容許 Chromium 存取私人目的地嘅 hostname/IP 清單；工作階段代理會檢查及固定 HTTP(S)、WebSocket、worker 同新視窗嘅連線 IP。 |

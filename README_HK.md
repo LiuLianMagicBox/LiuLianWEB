@@ -44,4 +44,8 @@ npm start
 
 ## 授權
 
+[Chromium 完整桌面](docs/remote-access.zh-HK.md#chromium-工作區) 使用
+MPL-2.0 授權嘅 [noVNC](https://github.com/novnc/noVNC)，前端套件附有
+原始碼連結同第三方授權聲明。
+
 本專案供個人同社群使用。保留所有權利。

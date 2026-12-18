@@ -1735,6 +1735,27 @@ html[lang='zh-HK'] .sidebar-section { letter-spacing: 0.05em; }
 .chromium-panel { padding: 16px; margin-top: 18px; }
 .chromium-panel-heading { align-items: baseline; margin-bottom: 12px; }
 .chromium-panel-heading h2 { font-size: 1.12rem; }
+.chromium-desktop {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  max-height: 78vh;
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+  background: #10141b;
+}
+.chromium-panel:fullscreen {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  border-radius: 0;
+}
+.chromium-panel:fullscreen .chromium-desktop {
+  flex: 1;
+  min-height: 0;
+  max-height: none;
+  aspect-ratio: auto;
+}
+
 .chromium-frame {
   display: block;
   width: 100%;

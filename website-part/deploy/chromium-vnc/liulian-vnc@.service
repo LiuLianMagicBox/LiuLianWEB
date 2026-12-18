@@ -1,0 +1,41 @@
+[Unit]
+Description=Isolated LiuLianWEB Chromium desktop
+
+[Service]
+Type=exec
+StandardInput=socket
+StandardOutput=null
+StandardError=journal
+DynamicUser=yes
+User=llvnc-%i
+RootDirectory=/var/lib/liulian-vnc/root
+BindReadOnlyPaths=/usr/bin /usr/lib /usr/lib64 /usr/share /etc/fonts /etc/ld.so.cache
+BindReadOnlyPaths=/etc/ssl/certs/ca-certificates.crt /var/cache/fontconfig
+BindReadOnlyPaths=/run/liulian-vnc/proxy:/proxy
+TemporaryFileSystem=/tmp:mode=1777,size=512M,nosuid,nodev,noexec
+PrivateTmp=no
+WorkingDirectory=/tmp
+Environment=HOME=/tmp DISPLAY=:0 XAUTHORITY=/tmp/.Xauthority LANG=C.UTF-8
+ExecStart=/usr/bin/python3 -IB /desktop.py
+UMask=0077
+PrivateNetwork=yes
+PrivatePIDs=yes
+PrivateIPC=yes
+PrivateDevices=yes
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+ProtectSystem=strict
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+KillMode=control-group
+TimeoutStopSec=5
+RuntimeMaxSec=2h
+MemoryHigh=1500M
+MemoryMax=2G
+CPUQuota=200%
+TasksMax=384
+LimitCORE=0

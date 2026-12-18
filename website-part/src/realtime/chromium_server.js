@@ -10,6 +10,7 @@ const {
   normalizeStartUrl,
   screenSize,
 } = require('../services/chromium');
+const { bindVncSession, createVncLimiter, vncDirectory } = require('../services/chromium_vnc');
 
 const MAX_MESSAGE_BYTES = 32 * 1024;
 
@@ -18,6 +19,10 @@ function send(socket, message) {
 }
 
 function bindChromiumSession(socket, options = {}) {
+  // A configured VNC directory is exclusive: a VNC host never falls back to CDP.
+  const env = options.env || process.env;
+  const vncDir = vncDirectory(env);
+  if (vncDir) return bindVncSession(socket, { dir: vncDir, env, userId: options.userId, limiter: options.vncLimiter });
   const launchPage = options.launchPage || launchChromiumPage;
   let chromium = null;
   let closed = false;
@@ -124,6 +129,7 @@ function attachChromiumServer(server, options) {
   const websocketServer = new WebSocketServer({ noServer: true, maxPayload: MAX_MESSAGE_BYTES });
   const sessions = new Set();
   const upgradeSockets = new Set();
+  const vncLimiter = createVncLimiter();
   let stopping = false;
 
   server.on('upgrade', async (req, socket, head) => {
@@ -143,15 +149,15 @@ function attachChromiumServer(server, options) {
       if (stopping || socket.destroyed) return socket.destroy();
       websocketServer.handleUpgrade(req, socket, head, ws => {
         options.sessionConnections?.track(sessionId, ws, 'close', () => ws.terminate());
-        websocketServer.emit('connection', ws, req);
+        websocketServer.emit('connection', ws, req, sessionData.user.id);
       });
     } catch (_) {
       socket.end('HTTP/1.1 401 Unauthorized\r\nConnection: close\r\n\r\n');
     }
   });
 
-  websocketServer.on('connection', socket => {
-    const session = bindChromiumSession(socket, options);
+  websocketServer.on('connection', (socket, _req, userId) => {
+    const session = bindChromiumSession(socket, { ...options, userId, vncLimiter });
     sessions.add(session);
     socket.on('close', () => {
       session.close().finally(() => sessions.delete(session));

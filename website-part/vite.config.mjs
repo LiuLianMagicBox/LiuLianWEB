@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
@@ -32,6 +33,7 @@ export default defineConfig({
   root: frontend,
   publicDir: resolve(frontend, 'static'),
   plugins: [react(), htmlHeadPlugin()],
+  esbuild: { legalComments: 'inline' },
   build: {
     outDir: resolve(here, 'public'),
     emptyOutDir: true,
@@ -39,6 +41,17 @@ export default defineConfig({
       input: Object.fromEntries(
         pageNames.map(name => [name, resolve(frontend, `${name}.html`)]),
       ),
+      output: {
+        banner(chunk) {
+          if (!chunk.moduleIds.some(id => id.includes('/@novnc/novnc/core/rfb.js'))) return '';
+          const dir = resolve(here, 'node_modules/@novnc/novnc');
+          const { version } = JSON.parse(readFileSync(resolve(dir, 'package.json'), 'utf8'));
+          const pako = readFileSync(resolve(dir, 'vendor/pako/LICENSE'), 'utf8');
+          return `/*! noVNC © The noVNC authors · https://mozilla.org/MPL/2.0/
+Source: https://registry.npmjs.org/@novnc/novnc/-/novnc-${version}.tgz
+${pako}*/`;
+        },
+      },
     },
   },
   server: {

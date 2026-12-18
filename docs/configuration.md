@@ -46,6 +46,7 @@ Copy the [website environment template](../website-part/.env.example) to `websit
 
 | Variable | Template / default | Purpose |
 | --- | --- | --- |
+| `CHROMIUM_VNC_DIR` | Empty | [Full-window noVNC mode](remote-access.md#chromium-workspace). Set `/run/liulian-vnc` only after mounting the local desktop sockets. Overrides CDP; desktop launch failures do not fall back. |
 | `CHROME_EXECUTABLE_PATH` | Empty | Optional path to the Chrome/Chromium executable when it is not available on `PATH`. |
 | `CHROME_CDP_URL` | Empty | Optional remote Chrome DevTools endpoint, such as `http://browser.example.org:9222`; when set, the website connects to that Chrome instead of launching one locally. |
 | `CHROMIUM_ALLOWED_HOSTS` | Empty | Comma-separated hostnames or IPs explicitly permitted to reach private destinations in Chromium. The session proxy checks and pins destinations for HTTP(S) and WebSocket traffic, including workers and popups. |

@@ -55,7 +55,7 @@ const apiCatalog = {
   })])),
   realtime: {
     ssh: { transport: 'websocket', path: '/api/ssh', messages: ['connect', 'input', 'resize', 'disconnect'] },
-    chromium: { transport: 'websocket', path: '/api/chromium/ws', messages: ['open', 'navigate', 'input', 'close'] },
+    chromium: { transport: 'websocket', path: '/api/chromium/ws', messages: ['open', 'navigate', 'input', 'close', 'vnc-ready'] },
     rdp: { transport: 'socket.io', path: '/socket.io/', bitmapFormats: ['protocol', 'rgba'], events: ['infos', 'mouse', 'wheel', 'scancode', 'unicode'] },
   },
 };

@@ -1,3 +1,4 @@
+const fs = require('node:fs');
 const http = require('node:http');
 const net = require('node:net');
 const { canonicalizeRemoteAddress } = require('./remote_validation');
@@ -33,8 +34,9 @@ function pinnedLookup(addresses) {
   };
 }
 
-async function createChromiumPolicyProxy({ env = process.env, cdpUrl, assertDestination }) {
-  const settings = proxySettings(env, cdpUrl);
+// One egress policy for every listener: DNS-pinned HTTP forwarding, CONNECT and
+// WebSocket upgrades. Each caller supplies its own admission rule.
+function createPolicyServer({ env, assertDestination, admit }) {
   const sockets = new Set();
   let closed = false;
   const track = socket => {
@@ -43,7 +45,7 @@ async function createChromiumPolicyProxy({ env = process.env, cdpUrl, assertDest
     socket.once('close', () => sockets.delete(socket));
     return socket;
   };
-  const admitted = socket => !closed && settings.allowed.has(canonicalizeRemoteAddress(socket.remoteAddress));
+  const admitted = socket => !closed && admit(socket);
   const rejectSocket = (socket, code = 403) => {
     if (!socket.destroyed) socket.end(`HTTP/1.1 ${code} Forbidden\r\nConnection: close\r\nContent-Length: 0\r\n\r\n`);
   };
@@ -135,15 +137,9 @@ async function createChromiumPolicyProxy({ env = process.env, cdpUrl, assertDest
     } catch (_) { outgoing?.destroy(); rejectSocket(socket); }
   });
   server.on('clientError', (_error, socket) => socket.destroy());
-  await new Promise((resolve, reject) => {
-    server.once('error', reject);
-    server.listen(0, settings.bindHost, () => { server.off('error', reject); resolve(); });
-  });
-  const advertised = net.isIP(settings.advertisedHost) === 6 ? `[${settings.advertisedHost}]` : settings.advertisedHost;
   let closing;
   return {
-    proxyServer: `http://${advertised}:${server.address().port}`,
-    proxyBypassList: ['<-loopback>'],
+    server,
     close() {
       if (!closing) {
         closed = true;
@@ -155,4 +151,41 @@ async function createChromiumPolicyProxy({ env = process.env, cdpUrl, assertDest
   };
 }
 
-module.exports = { createChromiumPolicyProxy, proxySettings };
+function listen(server, ...args) {
+  return new Promise((resolve, reject) => {
+    server.once('error', reject);
+    server.listen(...args, () => { server.off('error', reject); resolve(); });
+  });
+}
+
+async function createChromiumPolicyProxy({ env = process.env, cdpUrl, assertDestination }) {
+  const settings = proxySettings(env, cdpUrl);
+  const policy = createPolicyServer({
+    env,
+    assertDestination,
+    admit: socket => settings.allowed.has(canonicalizeRemoteAddress(socket.remoteAddress)),
+  });
+  await listen(policy.server, 0, settings.bindHost);
+  const advertised = net.isIP(settings.advertisedHost) === 6 ? `[${settings.advertisedHost}]` : settings.advertisedHost;
+  return {
+    proxyServer: `http://${advertised}:${policy.server.address().port}`,
+    proxyBypassList: ['<-loopback>'],
+    close: policy.close,
+  };
+}
+
+// The VNC desktop reaches this proxy through an unguessable socket path inside
+// a 0711 directory, so the path itself is the admission check.
+async function createUnixPolicyProxy({ env = process.env, socketPath, assertDestination }) {
+  const policy = createPolicyServer({ env, assertDestination, admit: () => true });
+  try {
+    await listen(policy.server, socketPath);
+    await fs.promises.chmod(socketPath, 0o666);
+  } catch (error) {
+    await policy.close();
+    throw error;
+  }
+  return { close: policy.close };
+}
+
+module.exports = { createChromiumPolicyProxy, createUnixPolicyProxy, proxySettings };

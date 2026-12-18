@@ -1,0 +1,9 @@
+{
+  "BrowserSignin": 0,
+  "DownloadRestrictions": 3,
+  "ExtensionInstallBlocklist": ["*"],
+  "PasswordManagerEnabled": false,
+  "PrintingEnabled": false,
+  "URLBlocklist": ["file://*", "view-source:file://*"],
+  "WebRtcIPHandling": "disable_non_proxied_udp"
+}

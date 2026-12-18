@@ -1,5 +1,10 @@
 # Patch notes
 
+## Chromium 完整桌面（2026-12-18）
+
+- 網站可用 noVNC 操作完整 Chromium 視窗，包括分頁、網址列同選單。沿用原有登入同頁面權限，每次連線都有獨立臨時桌面，結束後唔會保留 Cookie 或瀏覽紀錄。
+- 管理員可按 [Chromium 工作區指引](docs/remote-access.zh-HK.md#chromium-工作區) 安裝主機服務同設定 `CHROMIUM_VNC_DIR`，毋須開放 VNC 連接埠。未設定嘅網站繼續用 CDP。
+
 ## 網站保安更新及升級注意事項（2026-12-17）
 
 - 網站需要 Node.js 22.12 或以上。更新登入、網站代理、即時連線、Chromium 同前端建置相關依賴。開發伺服器只監聽本機，兩個 Docker 映像都以 `node`（UID 1000）執行。

@@ -18,14 +18,18 @@ export function ChromiumPage() {
   const [view, setView] = useState('home');
   const [status, setStatus] = useState({ message: 'Chromium 已就緒。', tone: '' });
   const canvasRef = useRef(null);
+  const desktopRef = useRef(null);
+  const inDesktop = view === 'desktop';
   const panelRef = useRef(null);
   const sessionRef = useRef(null);
   const openingRef = useRef(0);
 
   useEffect(() => {
     const session = new ChromiumSession(canvasRef.current, {
+      desktop: desktopRef.current,
       onState: ({ state, message }) => {
-        if (state === 'opening') {
+        if (state === 'opening' || state === 'desktop') {
+          if (state === 'desktop') setView('desktop');
           setStatus({ message, tone: '' });
           return;
         }
@@ -33,7 +37,11 @@ export function ChromiumPage() {
           setStatus({ message, tone: 'success' });
           return;
         }
-        if (state === 'error' || state === 'closed') setStatus({ message, tone: 'error' });
+        if (state === 'error' || state === 'closed') {
+          if (document.fullscreenElement === panelRef.current) document.exitFullscreen();
+          setView('home');
+          setStatus({ message, tone: state === 'error' ? 'error' : '' });
+        }
       },
     });
     sessionRef.current = session;
@@ -61,6 +69,16 @@ export function ChromiumPage() {
     sessionRef.current?.destroy();
     setView('home');
     setStatus({ message: 'Chromium 已就緒。', tone: '' });
+  };
+
+  const toggleFullscreen = async () => {
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else await panelRef.current.requestFullscreen();
+      sessionRef.current?.rfb?.focus();
+    } catch {
+      setStatus({ message: 'Full screen unavailable.', tone: 'error' });
+    }
   };
 
   const submit = event => {
@@ -91,7 +109,7 @@ export function ChromiumPage() {
         </button>
       </div>
 
-      <form id="chromiumAddressForm" className="chromium-address-bar" noValidate onSubmit={submit}>
+      <form id="chromiumAddressForm" className="chromium-address-bar" noValidate onSubmit={submit} hidden={inDesktop}>
         <label className="sr-only" htmlFor="chromiumAddress">網址</label>
         <input
           id="chromiumAddress"
@@ -137,10 +155,15 @@ export function ChromiumPage() {
       >
         <div className="chromium-panel-heading">
           <h2 id="chromiumFrameHeading">瀏覽工作區</h2>
-          <span id="chromiumConnectionName" className="table-subtext">CDP Screencast</span>
+          <span id="chromiumConnectionName" className="table-subtext">{inDesktop ? 'noVNC' : 'CDP Screencast'}</span>
+          {inDesktop && document.fullscreenEnabled && (
+            <button type="button" className="btn btn-sm btn-outline" onClick={toggleFullscreen}>{t('Toggle full screen')}</button>
+          )}
         </div>
+        <div ref={desktopRef} className="chromium-desktop" role="application" aria-label="Chromium · noVNC" hidden={!inDesktop} />
         <canvas
           id="chromiumFrame"
+          hidden={inDesktop}
           className="chromium-frame"
           role="application"
           aria-label="Chromium 工作區"

@@ -42,4 +42,8 @@ Open `http://127.0.0.1:3000`. The template selects that address, and the compile
 
 ## License
 
+The [full Chromium desktop](docs/remote-access.md#chromium-workspace) uses
+[noVNC](https://github.com/novnc/noVNC) under MPL-2.0. The client bundle includes
+the source link and third-party notices.
+
 This project is for personal and community use. All rights reserved.

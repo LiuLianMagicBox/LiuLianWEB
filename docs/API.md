@@ -332,11 +332,18 @@ SSH profile 預設 port 是 22，RDP 是 3389；host、username 及其他欄位�
 必須是標準點分十進位；前導零、八／十六進位及縮寫均拒絕，IP/CIDR 授權亦
 會核對實際連線 IP。
 
-### Chromium CDP screencast：`/api/chromium/ws`
+### Chromium 桌面／CDP：`/api/chromium/ws`
 
-此通道檢查登入及 Chromium 頁面可見度，不要求遠端群組。主要訊息如下：
+此通道檢查來源、登入及 Chromium 頁面可見度，不要求遠端群組。
+兩種模式皆以 JSON `{ type: "open", url, size?: { width, height } }` 開始。
 
-- 開啟：`{ type: "open", url, size?: { width, height } }`
+**noVNC**：伺服器回覆 `{ type: "vnc" }` 後，客戶端將同一個 WebSocket
+交給 RFB 客戶端，送出最後一個文字訊息 `{ type: "vnc-ready" }`。
+之後雙向只傳二進位 RFB 資料，導覽及輸入由桌面處理，關閉 WebSocket 即結束。
+每次連線使用獨立的臨時桌面和設定檔。啟動網址不能含帳密，最多 4096 bytes。
+
+**CDP**：如未啟用 noVNC，繼續使用以下 JSON 訊息：
+
 - 導航：`{ type: "navigate", url }`
 - 輸入：`{ type: "input", input }`，`input.type` 為 `mouse`、`wheel` 或 `key`
 - 關閉：`{ type: "close" }`

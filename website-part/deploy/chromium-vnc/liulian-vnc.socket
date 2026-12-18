@@ -1,0 +1,13 @@
+[Unit]
+Description=LiuLianWEB private Chromium desktop socket
+After=systemd-tmpfiles-setup.service
+
+[Socket]
+ListenStream=/run/liulian-vnc/desktop.sock
+SocketMode=0600
+Accept=yes
+MaxConnections=8
+RemoveOnStop=yes
+
+[Install]
+WantedBy=sockets.target

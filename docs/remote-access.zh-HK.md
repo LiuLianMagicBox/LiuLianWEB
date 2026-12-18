@@ -49,6 +49,35 @@ RDP_ALLOWED_HOSTS=192.0.2.0/24
 
 ## Chromium 工作區
 
+### noVNC 完整視窗（Debian 13，amd64）
+
+打開 `/chromium.html`，輸入 HTTP(S) 網址，就可以直接用遠端 Chromium 嘅
+網址列、分頁同選單。結束、登出或者斷線後，臨時桌面同瀏覽器設定檔會一併刪除。
+唔支援下載、列印或同本機共用剪貼簿。
+
+網站會驗證登入狀態同 Chromium 頁面權限。每條連線都有獨立非 root 桌面、
+程序、網絡同檔案系統。TigerVNC 唔會監聽 TCP，畫面經現有網站 WebSocket
+傳送。桌面只可以經專屬 HTTP/CONNECT 代理連出，私人目的地仍然要喺
+`CHROMIUM_ALLOWED_HOSTS` 明確列出。
+
+喺網站主機安裝以下套件，將 `WEBSITE_USER` 換成網站程序喺**主機**嘅專用
+用戶名或 UID（沿用該用戶嘅主要群組）：
+
+```sh
+sudo apt-get install --no-install-recommends chromium tigervnc-standalone-server openbox xauth socat python3 fonts-liberation fonts-noto-cjk fonts-noto-color-emoji
+sudo sh website-part/deploy/chromium-vnc/install.sh WEBSITE_USER
+```
+
+Docker 只需喺網站容器掛載 `/run/liulian-vnc:/run/liulian-vnc:rw`。
+設定 `CHROMIUM_VNC_DIR=/run/liulian-vnc` 後重啟網站，唔好公開 VNC 或 CDP
+連接埠。用 `systemctl is-active liulian-vnc.socket` 檢查服務；
+`liulian-vnc@*.service` 只會喺連線期間存在。每個節點最多八個桌面，
+每個帳戶最多兩個。`CHROMIUM_SESSION_TIMEOUT_MS` 預設限時 30 分鐘，
+主機最多保留兩小時。啟動失敗唔會自動轉用 CDP。要切換返 CDP，
+清空 `CHROMIUM_VNC_DIR`、設定好 CDP 再重啟網站。
+
+### CDP 單頁模式（預設）
+
 Chromium 頁面使用 Puppeteer 同 Chrome DevTools Protocol（CDP）screencast。網站伺服器會啟動 headless Chrome/Chromium，經已驗證嘅 WebSocket 傳送 JPEG 畫面，再經 CDP 將用戶輸入事件傳返瀏覽器。請喺伺服器安裝 Chrome 或 Chromium；如果執行檔唔喺 `PATH`，就設定 `CHROME_EXECUTABLE_PATH`。OpenWrt 如果 feed 入面冇 Chromium，可以設定 `CHROME_CDP_URL` 連去另一部機嘅 Chrome DevTools endpoint。每個登入用戶會有自己嘅瀏覽器頁面，WebSocket 中斷或者逾時後會自動關閉。管理員仍然可以喺 Admin > Page Visibility 設定邊啲用戶或群組可以見到 Chromium 頁面。
 
 每個工作階段會用獨立 BrowserContext，Cookie 同 localStorage 唔會同其他用戶
