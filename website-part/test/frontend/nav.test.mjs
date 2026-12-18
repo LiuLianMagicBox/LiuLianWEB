@@ -80,7 +80,7 @@ test('signed-in admins get account, admin and connected website menus', async ()
     render(<NavBar pathname="/index.html" />);
     await flush();
 
-    assert.equal(document.getElementById('navUsername').textContent, '👤 alice');
+    assert.equal(document.getElementById('navUsername').textContent, 'alice');
     assert.equal(document.querySelector('a[href="/files.html"]')?.textContent, 'Files');
     assert.equal(
       document.querySelector('a[href="/remote.html"]')?.hidden,

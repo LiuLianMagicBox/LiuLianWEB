@@ -129,10 +129,12 @@ export function GuildManagerPage() {
 
   return (
     <main className="main-content guild-manager-page" id="main-content">
-      <div className="page-heading">
-        <h1>{t("Discord Server Manager")}</h1>
-        <p>{t("Manage settings for Discord servers where your linked account is an owner or bot administrator.")}</p>
-      </div>
+      <header className="page-heading">
+        <div>
+          <h1>{t("Discord Server Manager")}</h1>
+          <p>{t("Manage settings for Discord servers where your linked account is an owner or bot administrator.")}</p>
+        </div>
+      </header>
       <StatusMessage id="managerStatus" message={status.message} tone={status.tone} />
       <section className="guild-manager-layout" aria-label={t("Discord server settings")}>
         <aside className="guild-list-panel">

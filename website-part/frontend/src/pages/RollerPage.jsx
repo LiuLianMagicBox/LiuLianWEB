@@ -1,4 +1,5 @@
 import { t, useLocale } from '../lib/i18n.mjs';
+import { Icon } from '../components/Icon.jsx';
 import { useState } from 'react';
 import { requestJSON } from '../lib/apiClient.mjs';
 import { TabList, TabPanel, useTabs } from '../components/Tabs.jsx';
@@ -12,7 +13,7 @@ function ResultError({ message }) {
   useLocale();
   return (
     <div className="result-card">
-      <p className="status-error" role="alert">{`❌ ${t(message)}`}</p>
+      <p className="status-error" role="alert">{t(message)}</p>
     </div>
   );
 }
@@ -79,9 +80,9 @@ function MapResult({ map }) {
 
   return (
     <div className="result-card">
-      <div className="map-icon" aria-hidden="true">🗺️</div>
+      <Icon className="map-icon" name="map" size={54} />
       <div className="map-name">{map.name}</div>
-      <div className="map-location">{`📍 ${map.location}`}</div>
+      <div className="map-location">{map.location}</div>
       <div className="map-details">
         <div className="map-detail"><span>{t("Mode:")}</span>{` ${map.gameMode}`}</div>
         <div className="map-detail"><span>{t("Playlist:")}</span>{` ${map.playlist}`}</div>
@@ -92,7 +93,7 @@ function MapResult({ map }) {
 
 function OperatorHistory({ history }) {
   useLocale();
-  if (history.length === 0) return null;
+  if (history.length === 0) return <p className="text-muted">{t("No rolls in this session yet.")}</p>;
   return (
     <div className="history-list">
       {history.map((item, index) => (
@@ -116,12 +117,12 @@ function OperatorHistory({ history }) {
 
 function MapHistory({ history }) {
   useLocale();
-  if (history.length === 0) return null;
+  if (history.length === 0) return <p className="text-muted">{t("No rolls in this session yet.")}</p>;
   return (
     <div className="history-list">
       {history.map((item, index) => (
         <div className="history-item" key={`${item.name}-${index}`}>
-          {`🗺️ ${item.name} `}
+          <Icon name="map" />{item.name}
           <span className="history-detail">{`/ ${item.gameMode}`}</span>
         </div>
       ))}
@@ -174,7 +175,7 @@ export function RollerPage({ search = globalThis.location?.search || '' }) {
   return (
     <main className="main-content" id="main-content">
       <div className="roller-container tabs">
-        <h2>{t("🎲 R6 Roller")}</h2>
+        <h1>{t("R6 Roller")}</h1>
 
         <TabList tabs={tabs} label={t("Roll type")} />
 
@@ -217,7 +218,7 @@ export function RollerPage({ search = globalThis.location?.search || '' }) {
               disabled={operatorAction.busy}
               onClick={rollOperator}
             >
-              {operatorAction.busy ? t("🎯 Rolling...") : t("🎯 Roll Operator")}
+              <Icon name="target" />{operatorAction.busy ? t("Rolling...") : t("Roll Operator")}
             </button>
           </div>
 
@@ -242,7 +243,7 @@ export function RollerPage({ search = globalThis.location?.search || '' }) {
               disabled={mapAction.busy}
               onClick={rollMap}
             >
-              {mapAction.busy ? t("🗺️ Rolling...") : t("🗺️ Roll Map")}
+              <Icon name="map" />{mapAction.busy ? t("Rolling...") : t("Roll Map")}
             </button>
           </div>
 

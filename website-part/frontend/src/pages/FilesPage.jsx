@@ -1,4 +1,5 @@
 import { FileUploadQueue } from '../components/FileUploadQueue.jsx';
+import { Icon } from '../components/Icon.jsx';
 import { FileServiceNotice } from '../components/FileServiceNotice.jsx';
 import { t, useLocale } from '../lib/i18n.mjs';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -25,9 +26,6 @@ function listTime(value) {
   return date.getFullYear() + '-' + pad(date.getMonth() + 1) + '-' + pad(date.getDate()) + ' ' + pad(date.getHours()) + ':' + pad(date.getMinutes());
 }
 
-function EntryIcon({ directory }) {
-  return <span className={directory ? 'file-entry-icon is-folder' : 'file-entry-icon is-document'} aria-hidden="true" />;
-}
 
 const DEFAULT_GRANT_FORM = Object.freeze({ username: '', read: true, write: false, share: false });
 
@@ -426,15 +424,19 @@ export function FilesPage() {
                       <td>
                         {entry.directory ? (
                           <button className="file-name" type="button" onClick={() => run(() => openFolder(path))}>
-                            <span className="file-chevron" aria-hidden="true" /><EntryIcon directory /><span className="file-entry-label" title={entry.name}>{entry.name}</span>
+                            <Icon name="folder" /><span className="file-entry-label" title={entry.name}>{entry.name}</span>
                           </button>
-                         ) : <span className="file-name file-name-static"><span className="file-chevron-spacer" aria-hidden="true" /><EntryIcon directory={false} /><span className="file-entry-label" title={entry.name}>{entry.name}</span></span>}
+                        ) : (
+                          <span className="file-name file-name-static">
+                            <Icon name="file" /><span className="file-entry-label" title={entry.name}>{entry.name}</span>
+                          </span>
+                        )}
                       </td>
-                      <td>{listTime(entry.modified)}</td>
+                      <td data-label="修改時間">{listTime(entry.modified)}</td>
                       <td>{volume ? '儲存空間' + volume : '—'}</td>
                       <td>{entry.directory ? '資料夾' : '檔案'}</td>
                       <td>{entry.directory ? '—' : formatSize(entry.size)}</td>
-                      <td>{listTime(entry.created)}</td>
+                      <td data-label="建立時間">{listTime(entry.created)}</td>
                       <td className="file-actions">
                         {(!entry.directory || read || canShare || (write && current)) && <details>
                           <summary aria-label={entry.name + ' 的操作'}>•••</summary>
@@ -462,7 +464,7 @@ export function FilesPage() {
                               重新命名
                             </button>
                             <button
-                              className="btn btn-outline"
+                              className="btn btn-danger"
                               type="button"
                               onClick={() => setDeleteTarget({ path, entry })}
                             >
@@ -613,7 +615,7 @@ export function FilesPage() {
           </p>
         )}
         <div className="form-actions">
-          <button className="btn btn-primary" type="button" disabled={deleteAction.busy} onClick={confirmDelete}>
+          <button className="btn btn-danger" type="button" disabled={deleteAction.busy} onClick={confirmDelete}>
             刪除
           </button>
           <button className="btn btn-outline" type="button" onClick={() => setDeleteTarget(null)}>取消</button>

@@ -1,4 +1,5 @@
 import { FileServiceNotice } from '../components/FileServiceNotice.jsx';
+import { Icon } from '../components/Icon.jsx';
 import { t, useLocale } from '../lib/i18n.mjs';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { StatusMessage } from '../components/StatusMessage.jsx';
@@ -222,9 +223,9 @@ export function SharePage({ location = globalThis.location } = {}) {
                           type="button"
                           onClick={() => run(() => open(joinPath(current, entry.name), share.code))}
                         >
-                          {`📁 ${entry.name}`}
+                          <Icon name="folder" />{entry.name}
                         </button>
-                      ) : `📄 ${entry.name}`}
+                      ) : <><Icon name="file" />{entry.name}</>}
                     </td>
                     <td>{entry.directory ? '—' : formatSize(entry.size)}</td>
                     <td>

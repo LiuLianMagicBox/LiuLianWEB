@@ -73,7 +73,7 @@ test('roll failures render an alert inside the result card', async () => {
     await flush();
 
     const alert = document.querySelector('#opResult [role="alert"]');
-    assert.equal(alert.textContent, '❌ Operator list unavailable');
+    assert.equal(alert.textContent, 'Operator list unavailable');
     assert.equal(document.querySelector('#opHistoryList .history-item'), null);
   } finally {
     dom.cleanup();
@@ -92,7 +92,7 @@ test('?tab=map opens the map roller and rolls a map', async () => {
     assert.equal(fetchMock.callsTo('GET', '/api/roller/map').length, 1);
     const card = document.querySelector('#mapResult .result-card');
     assert.equal(card.querySelector('.map-name').textContent, 'Clubhouse');
-    assert.equal(card.querySelector('.map-location').textContent, '📍 Germany');
+    assert.equal(card.querySelector('.map-location').textContent, 'Germany');
     assert.match(document.querySelector('#mapHistoryList .history-item').textContent, /Clubhouse/);
   } finally {
     dom.cleanup();

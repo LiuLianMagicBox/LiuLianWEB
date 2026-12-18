@@ -6,6 +6,7 @@ import { LoginPage } from './pages/LoginPage.jsx';
 import { NotFoundPage } from './pages/NotFoundPage.jsx';
 import { TermsPage } from './pages/TermsPage.jsx';
 import { LanguageSelect } from './components/LanguageSelect.jsx';
+import { Brand, Icon } from './components/Icon.jsx';
 
 // Small screens that every visitor may need stay in the main bundle. The heavy
 // authenticated screens (admin, remote desktop, Chromium, file browser) are
@@ -184,7 +185,7 @@ export function App({ page = globalThis.document?.body?.dataset.page } = {}) {
   if (!withNav) {
     return (
       <div className="standalone-shell">
-        <div className="standalone-language"><LanguageSelect /></div>
+        <header className="standalone-head"><Brand /><LanguageSelect /></header>
         <ErrorBoundary>{content}</ErrorBoundary>
         {footer}
       </div>
@@ -225,9 +226,11 @@ export function App({ page = globalThis.document?.body?.dataset.page } = {}) {
               aria-label={navOpen ? t("Close navigation") : t("Open navigation")}
               onClick={() => setNavOpen(open => !open)}
             >
-              <span className="topbar-toggle-icon" aria-hidden="true">☰</span>
+              <Icon name="menu" size={20} />
               <span className="sr-only">{t("Toggle navigation")}</span>
             </button>
+            <a className="topbar-root" href="/index.html" aria-label={t("Home")}>~</a>
+            <span className="topbar-slash" aria-hidden="true">/</span>
             <p className="topbar-title">{t(PAGE_TITLES[page] || 'LiuLianBot')}</p>
             <LanguageSelect />
           </header>

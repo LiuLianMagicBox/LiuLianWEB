@@ -55,7 +55,7 @@ export function MailPage() {
 
   return <main className="main-content" id="main-content">
     <div className="account-container">
-      <h2>{t('Mail')}</h2>
+      <h1>{t('Mail')}</h1>
       <p className="account-desc">{t('Create your own mailbox, then open webmail to read and send email.')}</p>
       <StatusMessage message={error} tone="error" />
       {termsNeeded && <a className="btn btn-primary" href="/terms.html?next=%2Fmail.html">{t('Review terms')}</a>}

@@ -151,7 +151,7 @@ export function AccountPage() {
   return (
     <main className="main-content" id="main-content">
       <div className="account-container">
-        <h2>{t("Account settings")}</h2>
+        <h1>{t("Account settings")}</h1>
         <p className="account-desc">{t("Manage your sign-in details.")}</p>
 
         <div className="account-grid">

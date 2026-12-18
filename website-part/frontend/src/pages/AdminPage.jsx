@@ -19,15 +19,15 @@ const TABS = [
   { id: 'cloudflare', label: 'Cloudflare', tabId: 'cloudflare-tab', panelId: 'cloudflareTab' },
   { id: 'netbird', label: 'NetBird', tabId: 'netbird-tab', panelId: 'netbirdTab' },
   { id: 'clash', label: 'Clash subscriptions', tabId: 'clash-tab', panelId: 'clashTab' },
-  { id: 'users', label: '👤 Users', tabId: 'users-tab', panelId: 'usersTab' },
-  { id: 'groups', label: '🔐 Groups', tabId: 'groups-tab', panelId: 'groupsTab' },
-  { id: 'guilds', label: '🌐 Discord Guilds', tabId: 'guilds-tab', panelId: 'guildsTab' },
-  { id: 'connections', label: '🔗 Website Access', tabId: 'connections-tab', panelId: 'connectionsTab' },
-  { id: 'page-visibility', label: '👁️ Page Visibility', tabId: 'page-visibility-tab', panelId: 'pageVisibilityTab' },
-  { id: 'events', label: '📅 Events', tabId: 'events-tab', panelId: 'eventsTab' },
-  { id: 'stats', label: '📊 Stats', tabId: 'stats-tab', panelId: 'statsTab' },
+  { id: 'users', label: 'Users', tabId: 'users-tab', panelId: 'usersTab' },
+  { id: 'groups', label: 'Groups', tabId: 'groups-tab', panelId: 'groupsTab' },
+  { id: 'guilds', label: 'Discord Guilds', tabId: 'guilds-tab', panelId: 'guildsTab' },
+  { id: 'connections', label: 'Website Access', tabId: 'connections-tab', panelId: 'connectionsTab' },
+  { id: 'page-visibility', label: 'Page Visibility', tabId: 'page-visibility-tab', panelId: 'pageVisibilityTab' },
+  { id: 'events', label: 'Events', tabId: 'events-tab', panelId: 'eventsTab' },
+  { id: 'stats', label: 'Stats', tabId: 'stats-tab', panelId: 'statsTab' },
   { id: 'audit', label: 'Admin audit log', tabId: 'audit-tab', panelId: 'auditTab' },
-  { id: 'announcements', label: '📣 Announcements', tabId: 'announcements-tab', panelId: 'announcementsTab' },
+  { id: 'announcements', label: 'Announcements', tabId: 'announcements-tab', panelId: 'announcementsTab' },
 ];
 
 const TABLE_KEYS = ['users', 'groups', 'guilds', 'connections', 'pageVisibility', 'events', 'stats', 'announcements'];
@@ -531,7 +531,7 @@ export function AdminPage() {
   return (
     <main className="main-content" id="main-content">
       <div className="admin-container tabs" onClick={handleTableClick}>
-        <h2>{t("⚙️ Admin Panel")}</h2>
+        <h1>{t("Admin panel")}</h1>
 
         <TabList tabs={tabs} label={t("Administration sections")} />
 

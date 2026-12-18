@@ -52,13 +52,17 @@ The website is a multi-page React application built with Vite:
 
 ### Design system
 
-`frontend/static/css/style.css` is the single source of truth for the look of
-every page. It defines the palette, spacing, radii, elevation and focus tokens
-once — brand blue `--brand: #1c6ba0` (matching the PWA `theme-color`) with
-`--accent-2: #66d9c5` as the secondary highlight — and then styles the shared
-components (buttons, form fields, tabs, tables, badges, modals, toasts, empty
-states). `frontend/static/css/files.css` layers the FnOS file browser and public
-share screens on top of the same tokens.
+`frontend/static/css/style.css` defines the shared controls, focus styles and
+midnight palette. Use `--brand` for primary actions and `--accent-2` for mint
+highlights. `auth.css`, `dashboard.css` and `files.css` handle the corresponding
+page layouts. The PWA theme color matches the top bar.
+
+The site serves Iansui from `frontend/static/vendor/iansui/` under the bundled
+[SIL Open Font License](../website-part/frontend/static/vendor/iansui/OFL.txt).
+`Iansui.woff2` covers interface text; `Iansui-Extended.woff2` supplies remaining
+glyphs on demand. In Simplified Chinese, use the interface font with system
+fallback because the extended set also lacks common Simplified characters.
+Use `--font-mono` for commands and technical values.
 
 ### App frame
 

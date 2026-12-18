@@ -1,4 +1,5 @@
 import { FileServiceNotice } from '../components/FileServiceNotice.jsx';
+import { Icon } from '../components/Icon.jsx';
 import { t, useLocale } from '../lib/i18n.mjs';
 import { useEffect, useState } from 'react';
 import { requestJSON } from '../lib/apiClient.mjs';
@@ -21,7 +22,8 @@ function authErrorMessage(error, fallback) {
 function PasswordField({ id, label, visible, onToggle, ...inputProps }) {
   useLocale();
   return (
-    <div className="auth-password-field">
+    <div className="auth-input">
+      <Icon name="lock" />
       <input id={id} type={visible ? 'text' : 'password'} {...inputProps} />
       <button
         className="auth-password-toggle"
@@ -150,22 +152,17 @@ export function LoginPage() {
   return (
     <main className="auth-container" id="main-content">
       <aside className="auth-aside" aria-label={t("About LiuLianBot")}>
-        <a className="auth-brand" href="/index.html">
-          <span className="auth-brand-mark" aria-hidden="true">L</span>
-          <span>LiuLianBot<span className="auth-brand-caption">{t("YOUR PERSONAL WORKSPACE")}</span></span>
-        </a>
-        <p className="page-eyebrow auth-eyebrow">{t("Play. Connect. Get things done.")}</p>
-        <h2>{t("Your server.")}<br /><span>{t("All together.")}</span></h2>
-        <p className="auth-intro">{t("From your next Rainbow Six pick to your home server. A familiar place for everything you do.")}</p>
-        <ul className="auth-features">
-          <li><span className="auth-feature-number" aria-hidden="true">01</span><div><strong>{t("Make the next pick")}</strong><p>{t("Roll operators and maps. Plan your next game.")}</p></div></li>
-          <li><span className="auth-feature-number" aria-hidden="true">02</span><div><strong>{t("Keep your files close")}</strong><p>{t("Browse FnOS and share files with expiring links.")}</p></div></li>
-          <li><span className="auth-feature-number" aria-hidden="true">03</span><div><strong>{t("Connect to your machines")}</strong><p>{t("Open SSH, RDP and browser sessions in one place.")}</p></div></li>
-        </ul>
+        <img src="/img/workspace.webp" alt="" width="992" height="800" />
+        <h2>{t("Play. Connect. Get things done.")}</h2>
+        <p>{t("Your games, files and connections. One account.")}</p>
       </aside>
 
       <div className="auth-card tabs">
-        <p className="page-eyebrow">{t("YOUR WORKSPACE")}</p>
+        <div className="auth-titlebar" aria-hidden="true">
+          <span className="window-lights" />
+          <span>~/auth/{tabs.activeId}</span>
+          <Icon name="terminal" size={17} />
+        </div>
         <h1>{tabs.activeId === 'login' ? t("Welcome back.") : t("Make yourself at home.")}</h1>
         <p className="subtitle">
           {tabs.activeId === 'login' ? t("Sign in to pick up where you left off.") : t("Create an account to get started.")}
@@ -177,21 +174,24 @@ export function LoginPage() {
         <TabPanel as="form" tabs={tabs} id="login" className="auth-form" onSubmit={submitLogin} aria-busy={action.busy} aria-describedby="loginError">
           <div className="form-group">
             <label htmlFor="loginUsername">{t("Username")}</label>
-            <input
-              type="text"
-              id="loginUsername"
-              name="username"
-              placeholder={t("Enter your username")}
-              required
-              minLength={3}
-              maxLength={20}
-              autoComplete="username"
-              autoCapitalize="none"
-              spellCheck={false}
-              disabled={action.busy}
-              value={login.username}
-              onChange={event => setLogin({ ...login, username: event.target.value })}
-            />
+            <div className="auth-input">
+              <Icon name="user" />
+              <input
+                type="text"
+                id="loginUsername"
+                name="username"
+                placeholder={t("Enter your username")}
+                required
+                minLength={3}
+                maxLength={20}
+                autoComplete="username"
+                autoCapitalize="none"
+                spellCheck={false}
+                disabled={action.busy}
+                value={login.username}
+                onChange={event => setLogin({ ...login, username: event.target.value })}
+              />
+            </div>
           </div>
           <div className="form-group">
             <label htmlFor="loginPassword">{t("Password")}</label>
@@ -222,29 +222,32 @@ export function LoginPage() {
           <StatusMessage className="error-msg" id="loginError" message={loginError} role="alert" live="assertive" />
           <button type="submit" className="btn btn-primary" disabled={action.busy} aria-busy={action.busy}>
             {action.busy ? t("Signing in…") : t("Sign in")}
-            {!action.busy && <span aria-hidden="true">→</span>}
+            {!action.busy && <Icon name="arrow" />}
           </button>
         </TabPanel>
 
         <TabPanel as="form" tabs={tabs} id="register" className="auth-form" onSubmit={submitRegister} aria-busy={action.busy} aria-describedby="regError">
           <div className="form-group">
             <label htmlFor="regUsername">{t("Username")}</label>
-            <input
-              type="text"
-              id="regUsername"
-              name="username"
-              placeholder={t("Choose a username")}
-              required
-              minLength={3}
-              maxLength={20}
-              autoComplete="username"
-              autoCapitalize="none"
-              spellCheck={false}
-              aria-describedby="regUsernameHint"
-              disabled={action.busy}
-              value={register.username}
-              onChange={event => setRegister({ ...register, username: event.target.value })}
-            />
+            <div className="auth-input">
+              <Icon name="user" />
+              <input
+                type="text"
+                id="regUsername"
+                name="username"
+                placeholder={t("Choose a username")}
+                required
+                minLength={3}
+                maxLength={20}
+                autoComplete="username"
+                autoCapitalize="none"
+                spellCheck={false}
+                aria-describedby="regUsernameHint"
+                disabled={action.busy}
+                value={register.username}
+                onChange={event => setRegister({ ...register, username: event.target.value })}
+              />
+            </div>
             <p className="auth-field-hint" id="regUsernameHint">{t("3–20 characters.")}</p>
           </div>
           <div className="form-group">
@@ -284,10 +287,9 @@ export function LoginPage() {
           <StatusMessage className="error-msg" id="regError" message={registerError} role="alert" live="assertive" />
           <button type="submit" className="btn btn-primary" disabled={action.busy} aria-busy={action.busy}>
             {action.busy ? t("Creating account…") : t("Create account")}
-            {!action.busy && <span aria-hidden="true">→</span>}
+            {!action.busy && <Icon name="arrow" />}
           </button>
         </TabPanel>
-        <p className="auth-footer">{t("Your games, files and connections. One account.")}</p>
       </div>
     </main>
   );

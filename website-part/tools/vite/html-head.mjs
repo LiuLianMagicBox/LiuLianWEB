@@ -44,7 +44,8 @@ function buildTags(page, title) {
   const tags = [];
   const add = (tag, attrs) => tags.push({ tag, attrs, injectTo: 'head' });
 
-  add('meta', { name: 'theme-color', content: '#1c6ba0' });
+  add('meta', { name: 'theme-color', content: '#0b1222' });
+  add('link', { rel: 'preload', as: 'font', type: 'font/woff2', crossorigin: 'anonymous', href: '/vendor/iansui/Iansui.woff2' });
   add('link', { rel: 'icon', type: 'image/png', sizes: '192x192', href: '/img/icon-192.png' });
   add('link', { rel: 'apple-touch-icon', href: '/img/apple-touch-icon.png' });
   add('link', { rel: 'manifest', href: '/manifest.webmanifest' });

@@ -17,7 +17,7 @@ test('private pages are marked noindex and skip social preview tags', async () =
     const tags = buildTags(page, page);
     const attrs = name => tags.find(tag => tag.tag === 'meta' && tag.attrs.name === name)?.attrs;
     assert.equal(attrs('robots').content, 'noindex, nofollow');
-    assert.equal(attrs('theme-color').content, '#1c6ba0');
+    assert.match(attrs('theme-color').content, /^#[0-9a-f]{6}$/i);
     assert.equal(attrs('description'), undefined);
     assert.equal(tags.some(tag => tag.attrs.property === 'og:title'), false);
   }

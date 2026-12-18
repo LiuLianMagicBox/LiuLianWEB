@@ -4,6 +4,7 @@ import { requestJSON } from '../lib/apiClient.mjs';
 import { logout } from '../lib/authStore.mjs';
 import { useAuth } from '../hooks/useAuth.mjs';
 import { usePageVisibility } from '../hooks/usePageVisibility.mjs';
+import { Brand, Icon } from './Icon.jsx';
 
 export const GUEST_PAGE_FALLBACK = Object.freeze({
   mail: false,
@@ -25,28 +26,26 @@ export const USER_PAGE_FALLBACK = Object.freeze({
   'vless-tunnel': true,
 });
 
-// `icon` is rendered through CSS (`content: attr(data-icon)`) so the link text
-// stays exactly the visible label for tests and assistive technology.
 export const NAV_LINKS = Object.freeze([
-  { href: '/index.html', label: 'Home', icon: '🏠' },
-  { href: '/roller.html', label: 'R6 Roller', pageKey: 'roller', icon: '🎲' },
-  { href: '/events.html', label: 'Events', pageKey: 'events', icon: '📅' },
-  { href: '/files.html', label: 'Files', signedInOnly: true, icon: '🗂️' },
-  { href: '/mail.html', label: 'Mail', pageKey: 'mail', signedInOnly: true, icon: '✉️' },
-  { href: '/account.html', label: 'Account', pageKey: 'account', icon: '👤' },
+  { href: '/index.html', label: 'Home', icon: 'home' },
+  { href: '/roller.html', label: 'R6 Roller', pageKey: 'roller', icon: 'dice' },
+  { href: '/events.html', label: 'Events', pageKey: 'events', icon: 'calendar' },
+  { href: '/files.html', label: 'Files', signedInOnly: true, icon: 'folder' },
+  { href: '/mail.html', label: 'Mail', pageKey: 'mail', signedInOnly: true, icon: 'mail' },
+  { href: '/account.html', label: 'Account', pageKey: 'account', icon: 'user' },
 ]);
 
 // The workspace and management screens live in collapsible sidebar sections so
 // the frame stays short while every entry remains one click away.
 export const WORKSPACE_LINKS = Object.freeze([
-  { href: '/remote.html', label: 'Remote desktop & SSH', pageKey: 'remote', signedInOnly: true, icon: '🖥️' },
-  { href: '/chromium.html', label: 'Chromium browser', pageKey: 'chromium', signedInOnly: true, icon: '🌐' },
-  { href: '/vless-tunnel.html', label: 'VLESS tunnel', pageKey: 'vless-tunnel', signedInOnly: true, icon: '🔐' },
+  { href: '/remote.html', label: 'Remote desktop & SSH', pageKey: 'remote', signedInOnly: true, icon: 'terminal' },
+  { href: '/chromium.html', label: 'Chromium browser', pageKey: 'chromium', signedInOnly: true, icon: 'globe' },
+  { href: '/vless-tunnel.html', label: 'VLESS tunnel', pageKey: 'vless-tunnel', signedInOnly: true, icon: 'lock' },
 ]);
 
 export const MANAGE_LINKS = Object.freeze([
-  { href: '/guild-manager.html', label: 'Discord servers', signedInOnly: true, icon: '💬' },
-  { href: '/admin.html', label: 'Admin panel', adminOnly: true, icon: '⚙️' },
+  { href: '/guild-manager.html', label: 'Discord servers', signedInOnly: true, icon: 'chat' },
+  { href: '/admin.html', label: 'Admin panel', adminOnly: true, icon: 'shield' },
 ]);
 
 function isActiveLink(pathname, href) {
@@ -229,13 +228,12 @@ export function NavBar({
         hidden={isHiddenLink(link)}
         role={role}
         title={t(link.label)}
-        {...(link.icon ? { 'data-icon': link.icon } : {})}
         {...(link.pageKey ? { 'data-page-key': link.pageKey } : {})}
         {...(active ? { 'aria-current': 'page' } : {})}
         onClick={onNavigate}
       >
+        <Icon name={link.icon} />
         <span className="nav-label">{t(link.label)}</span>
-        {role === 'menuitem' && <span className="nav-dropdown-open" aria-hidden="true">↗</span>}
       </a>
     );
   };
@@ -259,13 +257,7 @@ export function NavBar({
       <a className="skip-link" href="#main-content">{t("Skip to content")}</a>
 
       <div className="sidebar-head">
-        <a className="nav-brand" href="/index.html" onClick={onNavigate}>
-          <span className="nav-brand-mark" aria-hidden="true">🎮</span>
-          <span className="nav-brand-text">
-            <strong>LiuLianBot</strong>
-            <span className="nav-brand-sub">{t("Home server console")}</span>
-          </span>
-        </a>
+        <Brand onClick={onNavigate} />
       </div>
 
       <div className="nav-links" id="siteNavLinks">
@@ -278,15 +270,15 @@ export function NavBar({
               ref={node => { menuToggles.current.workspaces = node; }}
               className="nav-link nav-menu-toggle"
               type="button"
-              data-icon="🖥️"
               title={t("Workspaces")}
               aria-expanded={openMenu === 'workspaces'}
               aria-controls="workspaceMenu"
               aria-haspopup="menu"
               onClick={() => toggleMenuSection('workspaces')}
             >
+              <Icon name="monitor" />
               <span className="nav-label">{t("Workspaces")}</span>
-              <span className="dropdown-chevron" aria-hidden="true">▾</span>
+              <Icon className="dropdown-chevron" name="down" size={15} />
             </button>
             <div className="nav-dropdown-menu" id="workspaceMenu" role="menu" aria-label={t("Workspaces")} hidden={openMenu !== 'workspaces'}>
               {workspaceLinks.map(link => renderLink(link, { role: 'menuitem' }))}
@@ -300,15 +292,15 @@ export function NavBar({
               ref={node => { menuToggles.current.websites = node; }}
               className="nav-link nav-dropdown-toggle"
               type="button"
-              data-icon="🔗"
               title={t("Connected websites")}
               aria-expanded={dropdownOpen}
               aria-controls="websiteDropdownMenu"
               aria-haspopup="menu"
               onClick={toggleWebsites}
             >
+              <Icon name="link" />
               <span className="nav-label">{t("Connected websites")}</span>
-              <span className="dropdown-chevron" aria-hidden="true">▾</span>
+              <Icon className="dropdown-chevron" name="down" size={15} />
             </button>
             <div
               className="nav-dropdown-menu"
@@ -336,8 +328,8 @@ export function NavBar({
                   target="_blank"
                   rel="noopener"
                 >
+                  <Icon name="external" />
                   <span className="nav-label">{connection.name}</span>
-                  <span className="nav-dropdown-open" aria-hidden="true">↗</span>
                 </a>
               ))}
             </div>
@@ -350,15 +342,15 @@ export function NavBar({
               ref={node => { menuToggles.current.manage = node; }}
               className="nav-link nav-menu-toggle"
               type="button"
-              data-icon="⚙️"
               title={t("Administration")}
               aria-expanded={openMenu === 'manage'}
               aria-controls="manageMenu"
               aria-haspopup="menu"
               onClick={() => toggleMenuSection('manage')}
             >
+              <Icon name="shield" />
               <span className="nav-label">{t("Administration")}</span>
-              <span className="dropdown-chevron" aria-hidden="true">▾</span>
+              <Icon className="dropdown-chevron" name="down" size={15} />
             </button>
             <div className="nav-dropdown-menu" id="manageMenu" role="menu" aria-label={t("Administration")} hidden={openMenu !== 'manage'}>
               {manageLinks.map(link => renderLink(link, { role: 'menuitem' }))}
@@ -376,11 +368,14 @@ export function NavBar({
               href="/account.html"
               title={t("Account settings")}
             >
-              {`👤 ${user.username}`}
+              <Icon name="user" />
+              <span className="nav-label">{user.username}</span>
             </a>
           )}
           {status === 'signed-out' && (
-            <a className="btn btn-sm btn-primary" href="/login.html">{t("Login")}</a>
+            <a className="btn btn-sm btn-primary" href="/login.html" aria-label={t("Login")} title={t("Login")}>
+              <Icon name="lock" /><span className="nav-label">{t("Login")}</span>
+            </a>
           )}
           {signedIn && (
             <button
@@ -391,7 +386,9 @@ export function NavBar({
               disabled={logoutState.busy}
               aria-busy={logoutState.busy}
               onClick={onLogout}
-            >{t("Logout")}</button>
+              aria-label={t("Logout")}
+              title={t("Logout")}
+            ><Icon name="logout" /></button>
           )}
           <span
             className={`nav-auth-status${logoutState.error || status === 'error' ? ' status-error' : ''}`}
@@ -414,7 +411,7 @@ export function NavBar({
           aria-pressed={collapsed}
           onClick={onToggleCollapse}
         >
-          <span className="sidebar-collapse-icon" aria-hidden="true">{collapsed ? '»' : '«'}</span>
+          <Icon name="sidebar" />
           <span className="nav-label">{collapsed ? t("Expand") : t("Collapse navigation")}</span>
         </button>
       </div>

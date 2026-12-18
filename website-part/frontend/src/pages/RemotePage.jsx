@@ -1,4 +1,5 @@
 import { t, useLocale } from '../lib/i18n.mjs';
+import { Icon } from '../components/Icon.jsx';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { requestJSON } from '../lib/apiClient.mjs';
 import { clearRdpCanvas } from '../lib/rdp/rdpRenderer.mjs';
@@ -467,7 +468,7 @@ export function RemotePage({ socketFactory = globalThis.io } = {}) {
         <div id="rdpViewport" className="rdp-viewport" tabIndex={0} aria-label="RDP 遠端桌面" ref={viewportRef}>
           <canvas id="rdpCanvas" className="rdp-canvas" tabIndex={0} aria-label="Windows 遠端桌面畫面" ref={canvasRef} />
           <div id="rdpEmptyState" className="rdp-empty-state" hidden={rdpBusy}>
-            <div className="rdp-empty-icon" aria-hidden="true">▣</div>
+            <div className="rdp-empty-icon" aria-hidden="true"><Icon name="monitor" size={28} /></div>
             <h3>準備好連線</h3>
             <p>{t("在右側輸入主機與登入資訊，然後按下「連線至桌面」。")}</p>
           </div>

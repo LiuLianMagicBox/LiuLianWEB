@@ -1,4 +1,5 @@
 import { FileServiceNotice } from '../components/FileServiceNotice.jsx';
+import { Icon } from '../components/Icon.jsx';
 import { t, useLocale } from '../lib/i18n.mjs';
 import { useEffect, useMemo, useState } from 'react';
 import { requestJSON } from '../lib/apiClient.mjs';
@@ -9,18 +10,18 @@ import { GUEST_PAGE_FALLBACK, USER_PAGE_FALLBACK } from '../components/NavBar.js
 
 export const DASHBOARD_CARDS = Object.freeze([
   {
-    href: '/mail.html', pageKey: 'mail', signedInOnly: true, icon: '✉️',
+    href: '/mail.html', pageKey: 'mail', signedInOnly: true, icon: 'mail',
     title: 'Mail', description: 'Create your own mailbox, then open webmail to read and send email.',
   },
   {
     href: '/roller.html',
-    icon: '🎯',
+    icon: 'target',
     title: 'R6 Operator Roller',
     description: 'Randomly pick an operator with weapons and gadgets. Attacker or Defender mode available.',
   },
   {
     href: '/roller.html?tab=map',
-    icon: '🗺️',
+    icon: 'map',
     title: 'R6 Map Roller',
     description: 'Randomly pick a map with game mode for your next Rainbow Six Siege match.',
   },
@@ -28,7 +29,7 @@ export const DASHBOARD_CARDS = Object.freeze([
     href: '/account.html',
     pageKey: 'account',
     signedInOnly: true,
-    icon: '👤',
+    icon: 'user',
     title: 'Account settings',
     description: 'Change your username, password or linked Discord account.',
   },
@@ -37,7 +38,7 @@ export const DASHBOARD_CARDS = Object.freeze([
     pageKey: 'remote',
     signedInOnly: true,
     id: 'remoteFeatureCard',
-    icon: '💻',
+    icon: 'terminal',
     title: 'Remote clients',
     description: 'Open an SSH terminal, a WebRDP desktop or generate an RDP file.',
   },
@@ -45,7 +46,7 @@ export const DASHBOARD_CARDS = Object.freeze([
     href: '/chromium.html',
     pageKey: 'chromium',
     signedInOnly: true,
-    icon: '🌐',
+    icon: 'globe',
     title: 'Chromium',
     description: 'Open the authorized Chromium workspace inside the website.',
   },
@@ -53,7 +54,7 @@ export const DASHBOARD_CARDS = Object.freeze([
     href: '/vless-tunnel.html',
     pageKey: 'vless-tunnel',
     signedInOnly: true,
-    icon: '🔐',
+    icon: 'lock',
     title: 'Interim VLESS Tunnel',
     description: 'Merge a temporary internal-network VLESS node into your configuration.',
   },
@@ -101,11 +102,11 @@ export function eventStartLabel(event) {
   return value ? formatUtc8(value) : '—';
 }
 
-function StatCard({ label, value, hint, id }) {
+function StatCard({ label, value, hint, id, icon }) {
   useLocale();
   return (
     <article className="stat-card">
-      <p className="stat-label">{t(label)}</p>
+      <p className="stat-label"><Icon name={icon} />{t(label)}</p>
       <p className="stat-value" id={id}>{value}</p>
       <p className="stat-hint">{t(hint)}</p>
     </article>
@@ -246,7 +247,7 @@ export function DashboardPage() {
       <FileServiceNotice />
       <header className="page-heading dashboard-hero">
         <div className="dashboard-hero-copy">
-          <p className="page-eyebrow">{t("Your community, connected")}</p>
+          <p className="page-eyebrow"><Icon name="terminal" />{t("LiuLianBot console")}</p>
           <h1>
             {signedIn ? <>{t("Welcome back, ")}<span id="welcomeName">{user.username}</span>.</> : <>{t("Good games.")}<br /><span>{t("One place.")}</span></>}
           </h1>
@@ -257,20 +258,13 @@ export function DashboardPage() {
           </p>
           <div className="page-heading-actions">
             {visibility.roller === true && (
-              <a className="btn btn-primary" href="/roller.html">{t("Roll an operator ")}<span aria-hidden="true">↗</span></a>
+              <a className="btn btn-primary" href="/roller.html"><Icon name="dice" />{t("Roll an operator ")}</a>
             )}
-            {canViewEvents && <a className="btn btn-outline" href="/events.html">{t("Explore events")}</a>}
+            {canViewEvents && <a className="btn btn-outline" href="/events.html"><Icon name="calendar" />{t("Explore events")}</a>}
             {!signedIn && <a className="btn btn-outline" href="/login.html">{t("Sign in to your workspace")}</a>}
           </div>
         </div>
-        <div className="dashboard-hero-art" aria-hidden="true">
-          <div className="hero-orbit hero-orbit-outer" />
-          <div className="hero-orbit hero-orbit-inner" />
-          <div className="hero-crosshair" />
-          <span className="hero-coordinate">{t("01 / NEXT ROUND")}</span>
-          <div className="hero-die"><span /><span /><span /><span /><span /></div>
-          <span className="hero-caption">{t("A different pick. A new play.")}</span>
-        </div>
+        <img className="dashboard-hero-art" src="/img/workspace.webp" width="992" height="800" alt="" />
       </header>
 
       {!signedIn && (
@@ -285,24 +279,28 @@ export function DashboardPage() {
       <section className="stat-grid" aria-label={t("Overview")}>
         <StatCard
           id="statUpcoming"
+          icon="calendar"
           label={t("Upcoming events")}
           value={count(eventList.length)}
           hint={eventsLoaded ? t('{count} still open for signup', { count: openCount }) : eventsHint}
         />
         <StatCard
           id="statJoined"
+          icon="check"
           label={t("Your signups")}
           value={count(joinedCount)}
           hint={eventsLoaded ? (joinedCount ? t("You are on the list") : t("Nothing joined yet")) : eventsHint}
         />
         <StatCard
           id="statWebsites"
+          icon="link"
           label={t("Connected websites")}
           value={connectionCount === null ? '–' : connectionCount}
           hint={connectionsError ? t("Unable to load connected websites") : connectionCount === null ? t("Loading websites…") : connectionCount ? t("Available under Websites") : t("No proxied websites yet")}
         />
         <StatCard
           id="statTools"
+          icon="grid"
           label={t("Available tools")}
           value={tools.length}
           hint={signedIn ? t("Unlocked for this account") : t("Sign in for more")}
@@ -321,9 +319,7 @@ export function DashboardPage() {
         <article className="panel" id="priorityPanel">
           <header className="panel-head">
             <div>
-              <p className="page-eyebrow">{t("On the calendar")}</p>
-              <h2 className="panel-title">{t("Up next")}</h2>
-              <p className="panel-hint">{t("Upcoming events, soonest first.")}</p>
+              <h2 className="panel-title"><Icon name="calendar" />{t("Up next")}</h2>
             </div>
             {signedIn && visibility.events === true && (
               <a className="panel-link" href="/events.html">{t("View all")}</a>
@@ -368,9 +364,7 @@ export function DashboardPage() {
         <article className="panel" id="toolsPanel">
           <header className="panel-head">
             <div>
-              <p className="page-eyebrow">{t("Jump right in")}</p>
-              <h2 className="panel-title">{t("Your tools")}</h2>
-              <p className="panel-hint">{signedIn ? t("Shortcuts to your everyday workspace.") : t("A fresh start for every round.")}</p>
+              <h2 className="panel-title"><Icon name="grid" />{t("Your tools")}</h2>
             </div>
           </header>
 
@@ -383,12 +377,12 @@ export function DashboardPage() {
                   href={tool.href}
                   data-page-key={tool.pageKey || 'roller'}
                 >
-                  <span className="tool-icon" aria-hidden="true">{tool.icon}</span>
+                  <Icon name={tool.icon} className="tool-icon" size={20} />
                   <span className="tool-text">
                     <span className="tool-name">{t(tool.title)}</span>
                     <span className="tool-desc">{t(tool.description)}</span>
                   </span>
-                  <span className="tool-arrow" aria-hidden="true">↗</span>
+                  <Icon name="external" className="tool-arrow" size={16} />
                 </a>
               </li>
             ))}
@@ -412,6 +406,7 @@ export function DashboardPage() {
         <div className="filter-bar">
           <label className="filter-search">
             <span className="sr-only">{t("Search events")}</span>
+            <Icon name="search" />
             <input
               id="eventSearch"
               type="search"
@@ -481,9 +476,9 @@ export function DashboardPage() {
                       <span className="table-title">{event.title}</span>
                       <span className="table-sub">{event.guild_name || event.guild_id || '—'}</span>
                     </td>
-                    <td className="table-nowrap">{eventStartLabel(event)}</td>
-                    <td>{event.mode || '—'}</td>
-                    <td className="table-nowrap">{`${eventCapacity(event)}/${max}`}</td>
+                    <td className="table-nowrap" data-label={t("Start (UTC+8)")}>{eventStartLabel(event)}</td>
+                    <td data-label={t("Mode")}>{event.mode || '—'}</td>
+                    <td className="table-nowrap" data-label={t("Signups")}>{`${eventCapacity(event)}/${max}`}</td>
                     <td><span className={`badge badge-${state.key}`}>{t(state.label)}</span></td>
                   </tr>
                 );

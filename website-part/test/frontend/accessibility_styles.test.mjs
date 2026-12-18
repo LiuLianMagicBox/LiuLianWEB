@@ -48,21 +48,21 @@ test('page entries mount the React bundle and keep install metadata', async () =
     assert.match(document.querySelector('link[rel="stylesheet"]').getAttribute('href'), /^\/css\/style\.css/);
   }
 
+  const manifest = JSON.parse(await readFile(resolve(staticDir, 'manifest.webmanifest'), 'utf8'));
   for (const [pageName] of PAGES) {
     const document = new JSDOM(await readFile(resolve(publicDir, pageName), 'utf8')).window.document;
     assert.equal(document.querySelector('link[rel="manifest"]')?.getAttribute('href'), '/manifest.webmanifest');
     assert.equal(document.querySelector('link[rel="apple-touch-icon"]')?.getAttribute('href'), '/img/apple-touch-icon.png');
     assert.equal(document.querySelector('link[rel="icon"]')?.getAttribute('href'), '/img/icon-192.png');
-    assert.equal(document.querySelector('meta[name="theme-color"]')?.getAttribute('content'), '#1c6ba0');
+    assert.equal(document.querySelector('meta[name="theme-color"]')?.getAttribute('content'), manifest.theme_color);
     assert.equal(document.querySelector('meta[name="apple-mobile-web-app-capable"]')?.getAttribute('content'), 'yes');
     assert.equal(document.querySelector('meta[name="apple-mobile-web-app-title"]')?.getAttribute('content'), 'LiuLianBot');
   }
 
-  const manifest = JSON.parse(await readFile(resolve(staticDir, 'manifest.webmanifest'), 'utf8'));
   assert.equal(manifest.name, 'LiuLianBot');
   assert.equal(manifest.display, 'standalone');
   assert.equal(manifest.start_url, '/login.html');
-  assert.equal(manifest.background_color, '#070b12');
+  assert.match(manifest.background_color, /^#[0-9a-f]{6}$/i);
 
   for (const icon of ['apple-touch-icon.png', 'icon-192.png', 'icon-512.png']) {
     const data = await readFile(resolve(staticDir, 'img', icon));

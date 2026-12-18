@@ -33,7 +33,11 @@ npm run check
 
 ### 共用樣式同導覽
 
-`frontend/static/css/style.css` 集中管理色彩、間距、焦點樣式同共用元件。`files.css` 補充檔案及分享頁樣式。更新 CSS 時同步更新頁面引用嘅版本參數。`App.jsx` 提供頂部列同標題，`NavBar.jsx` 處理側欄、工作區、已連結網站同管理選單。畫面窄過 1080 px 時，側欄會變成可用鍵盤操作嘅抽屜。
+`frontend/static/css/style.css` 集中管理深藍色主題、焦點樣式同共用元件。主要操作用 `--brand`，薄荷綠重點用 `--accent-2`。`auth.css`、`dashboard.css` 同 `files.css` 分別處理登入、首頁、檔案及分享頁。更新 CSS 時同步更新頁面引用嘅版本參數。PWA 主題色跟頂部列。
+
+網站由 `frontend/static/vendor/iansui/` 提供芫荽字體，附有 [SIL Open Font License](../website-part/frontend/static/vendor/iansui/OFL.txt)。`Iansui.woff2` 包含介面常用字，其餘字形按需要由 `Iansui-Extended.woff2` 載入。由於擴充字體亦缺少部分常用簡體字，簡體中文介面會直接用系統字體補足。指令同技術數值用 `--font-mono`。
+
+`App.jsx` 提供頂部列同標題，`NavBar.jsx` 處理側欄、工作區、已連結網站同管理選單。畫面闊度為 1080 px 或以下時，側欄會變成可用鍵盤操作嘅抽屜。
 
 首頁顯示活動、報名、連線同工具四張摘要卡，並提供活動篩選、排序同分頁。前端測試由 `test/support/dom-env.mjs` 建立 jsdom，`test/support/jsx-loader.mjs` 負責編譯 JSX。
 
