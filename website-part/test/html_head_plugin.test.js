@@ -51,6 +51,22 @@ test('the transform injects every tag into the document head', async () => {
   assert.ok(result.tags.every(tag => tag.injectTo === 'head'));
 });
 
+test('Rocket Loader cannot defer the built application or reorder WebRDP dependencies', async () => {
+  const { readFile } = require('node:fs/promises');
+  const path = require('node:path');
+  const { JSDOM } = require('jsdom');
+  for (const name of ['login', 'remote', 'cloudflare']) {
+    const html = await readFile(path.join(__dirname, '../public', name + '.html'), 'utf8');
+    const scripts = new JSDOM(html).window.document.querySelectorAll('script[src]');
+    assert.ok(scripts.length > 0);
+    for (const script of scripts) {
+      assert.equal(script.getAttribute('data-cfasync'), 'false');
+      const attributes = script.getAttributeNames();
+      assert.ok(attributes.indexOf('data-cfasync') < attributes.indexOf('src'));
+    }
+  }
+});
+
 test('the plugin is named and exposes a post-order transform', async () => {
   const { htmlHeadPlugin } = await plugin();
   const pluginInstance = htmlHeadPlugin();

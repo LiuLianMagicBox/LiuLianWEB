@@ -1,3 +1,5 @@
+const { randomBytes } = require('node:crypto');
+
 // Baseline browser security headers for every first-party response.
 //
 // The frontend is a compiled bundle with no inline scripts or styles, so the
@@ -20,6 +22,18 @@ const CSP_DIRECTIVES = Object.freeze([
 ]);
 
 const CONTENT_SECURITY_POLICY = CSP_DIRECTIVES.join('; ');
+
+// Cloudflare reads the nonce from the response header and applies it to
+// JavaScript Detections. The automatic beacon reports to same-origin /cdn-cgi/rum.
+const BEACON = 'https://static.cloudflareinsights.com/beacon.min.js';
+function setCloudflarePageHeaders(res) {
+  const nonce = randomBytes(18).toString('base64');
+  res.setHeader('Cache-Control', 'no-store');
+  res.setHeader('Content-Security-Policy', CONTENT_SECURITY_POLICY.replace(
+    "script-src 'self'",
+    `script-src 'self' 'nonce-${nonce}' ${BEACON} ${BEACON}/`,
+  ));
+}
 
 function isProxiedConnection(pathname) {
   return pathname === '/connect' || pathname.startsWith('/connect/');
@@ -49,6 +63,7 @@ function securityHeaders(req, res, next) {
 
 module.exports = {
   securityHeaders,
+  setCloudflarePageHeaders,
   CONTENT_SECURITY_POLICY,
   isProxiedConnection,
 };

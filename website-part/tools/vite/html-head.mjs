@@ -77,7 +77,10 @@ function buildTags(page, title) {
 function transformIndexHtml(html, ctx) {
   const page = pageName(ctx.filename);
   const title = (html.match(TITLE_PATTERN) || [])[1] || 'LiuLianBot';
-  return { html, tags: buildTags(page, title) };
+  // Rocket Loader must see the opt-out before src on both Vite modules and
+  // classic scripts (WebRDP needs its decoder and Socket.IO in order).
+  const entry = html.replace(/<script(?=\s[^>]*\bsrc=)/gi, '<script data-cfasync="false"');
+  return { html: entry, tags: buildTags(page, title) };
 }
 
 export function htmlHeadPlugin() {

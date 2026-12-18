@@ -12,6 +12,7 @@ Copy the [website environment template](../website-part/.env.example) to `websit
 | `PORT` | `3000` | HTTP listen port. |
 | `BIND_IP` | `127.0.0.1` | The template binds to loopback. Without a bind address, Node listens on available interfaces. |
 | `TRUST_PROXY` | `1` | Trusted proxy hops or IP/CIDR list. Match the path to the app. A value of `0` disables proxy trust. |
+| `CLOUDFLARE_CSP` | `false` | Set to `true` behind Cloudflare for [JavaScript Detections](https://developers.cloudflare.com/cloudflare-challenges/challenge-types/javascript-detections/) and [automatic Web Analytics](https://developers.cloudflare.com/web-analytics/faq/). Each page gets a fresh script nonce and allows the HTTPS beacon. Do not cache HTML at the edge. Share and file maintenance pages block injection; proxied sites keep their own CSP. |
 | `SESSION_COOKIE_NAME` | `connect.sid` | Session cookie name. |
 | `SESSION_SECRET` | Required | Random secret of at least 32 characters used to sign sessions in every environment. |
 | `TERMS_OF_SERVICE_REQUIRED` | `true` | Set to `false` only when the hoster does not require explicit Terms of Service and data-storage consent. |

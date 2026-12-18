@@ -14,7 +14,7 @@ const { requireRemotePageAccess } = require('./middleware/remote_auth');
 const { requirePageVisibility } = require('./middleware/page_visibility');
 const { requestContext } = require('./middleware/request_context');
 const { errorHandler } = require('./middleware/error_handler');
-const { securityHeaders } = require('./middleware/security_headers');
+const { securityHeaders, setCloudflarePageHeaders } = require('./middleware/security_headers');
 const { referrerConnectionSlug } = require('./proxy/rewrite');
 const { deviceLabel } = require('./services/session');
 
@@ -38,14 +38,30 @@ function homeRedirectPath(session) {
   return session?.user ? '/index.html' : '/login.html';
 }
 
-function sendPage(res, filename) {
-  res.set('Cache-Control', 'no-cache');
-  return res.sendFile(path.join(PUBLIC_DIR, filename));
-}
-
 function createApp({ sessionOptions, sessionMiddleware, routers, env = process.env }) {
   const app = express();
   app.disable('x-powered-by');
+
+  const cloudflareCsp = env.CLOUDFLARE_CSP === 'true';
+  // A 304 must not pair an old edge-injected script with a new CSP nonce.
+  const pageOptions = cloudflareCsp ? { etag: false, lastModified: false } : {};
+
+  function setPageHeaders(res, filename) {
+    if (filename === 'share.html' || filename === 'file-maintenance.html') {
+      // Share codes live in the URL fragment, which page scripts can read.
+      res.setHeader('Referrer-Policy', 'no-referrer');
+      res.setHeader('Cache-Control', 'no-store, no-transform');
+    } else if (cloudflareCsp) {
+      setCloudflarePageHeaders(res);
+    } else {
+      res.setHeader('Cache-Control', 'no-cache');
+    }
+  }
+
+  function sendPage(res, filename) {
+    setPageHeaders(res, filename);
+    return res.sendFile(path.join(PUBLIC_DIR, filename), pageOptions);
+  }
 
   // Security headers come first so even redirects and errors carry them.
   app.use(securityHeaders);
@@ -135,9 +151,7 @@ function createApp({ sessionOptions, sessionMiddleware, routers, env = process.e
     sendPage(res, 'mail.html');
   });
   app.get('/share.html', (req, res) => {
-    res.set('Referrer-Policy', 'no-referrer');
-    res.set('Cache-Control', 'no-store');
-    res.sendFile(path.join(PUBLIC_DIR, 'share.html'));
+    sendPage(res, 'share.html');
   });
 
   app.get('/roller.html', requirePageVisibility('roller'), (req, res) => {
@@ -175,7 +189,14 @@ function createApp({ sessionOptions, sessionMiddleware, routers, env = process.e
   });
 
   app.use('/connect/:slug', routers.connectionProxy);
-  app.use(express.static(PUBLIC_DIR, { index: false, setHeaders: setStaticCacheHeaders }));
+  app.use(express.static(PUBLIC_DIR, {
+    index: false,
+    ...pageOptions,
+    setHeaders(res, filePath) {
+      if (filePath.endsWith('.html')) setPageHeaders(res, path.basename(filePath));
+      else setStaticCacheHeaders(res, filePath);
+    },
+  }));
   app.get('/', (req, res) => {
     res.redirect(homeRedirectPath(req.session));
   });

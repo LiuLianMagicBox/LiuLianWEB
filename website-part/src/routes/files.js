@@ -21,7 +21,7 @@ function createRouter({ storage = createStorage(), repo = createRepository(), pe
     if (res.headersSent) return res.destroy();
     if (err.code === 'FILES_UNAVAILABLE' && req.accepts(['json', 'html']) === 'html') {
       res.vary('Accept');
-      return res.status(503).set('Retry-After', '30').sendFile(
+      return res.status(503).set('Retry-After', '30').set('Cache-Control', 'no-store, no-transform').sendFile(
         path.join(__dirname, '../../public/file-maintenance.html'),
         { cacheControl: false },
       );

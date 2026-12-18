@@ -19,6 +19,8 @@ cp website-part/.env.example website-part/.env
 
 如要列出 Cloudflare 網域，喺伺服器設定 `CF_API_TOKEN`，只授予所需網域嘅 **Zone Read** 權限。管理員可喺 `/cloudflare.html` 選擇啟用中嘅網域；提交選擇唔會更改 DNS 或 Tunnel 設定。
 
+經 Cloudflare 代理嘅網站可設定 [`CLOUDFLARE_CSP=true`](docs/configuration.zh-HK.md)，支援 JavaScript 偵測同自動流量統計。呢項設定毋須 API Token。
+
 ```sh
 cd website-part
 npm ci

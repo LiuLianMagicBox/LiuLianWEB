@@ -12,6 +12,7 @@
 | `PORT` | `3000` | HTTP 監聽連接埠。 |
 | `BIND_IP` | `127.0.0.1` | 範本會綁定 loopback。未指定監聽位址時，Node 會喺可用網絡介面監聽。 |
 | `TRUST_PROXY` | `1` | 受信任嘅代理層數或 IP/CIDR 清單，要配合實際入口路徑。設為 `0` 可停用代理信任。 |
+| `CLOUDFLARE_CSP` | `false` | 經 Cloudflare 使用 [JavaScript 偵測](https://developers.cloudflare.com/cloudflare-challenges/challenge-types/javascript-detections/) 同[自動流量統計](https://developers.cloudflare.com/web-analytics/faq/)時設為 `true`。每次載入頁面會產生獨立嘅腳本 nonce，並允許 HTTPS 統計腳本。唔好喺 CDN 快取 HTML。分享同檔案維護頁禁止注入，代理網站沿用自己嘅 CSP。 |
 | `SESSION_COOKIE_NAME` | `connect.sid` | Session Cookie 名稱。 |
 | `SESSION_SECRET` | 必須設定 | 所有環境都需要至少 32 字元嘅隨機密碼，用來簽署 Session。 |
 | `TERMS_OF_SERVICE_REQUIRED` | `true` | 只有主機管理者毋須強制明確同意服務條款及資料儲存時先設為 `false`。 |

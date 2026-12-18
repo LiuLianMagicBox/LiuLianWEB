@@ -44,7 +44,7 @@ test('outage status is public and a valid share serves a maintenance page for br
   const download = accept => fetch(base + '/shared/download', { method: 'POST', headers: { accept }, body });
   const page = await download('text/html');
   assert.equal(page.status, 503);
-  assert.equal(page.headers.get('cache-control'), 'no-store');
+  assert.equal(page.headers.get('cache-control'), 'no-store, no-transform');
   assert.match(await page.text(), /href="\/login\.html"/);
   const api = await download('application/json');
   assert.equal(api.status, 502);

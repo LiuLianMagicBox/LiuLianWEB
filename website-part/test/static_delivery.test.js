@@ -7,7 +7,7 @@ const session = require('express-session');
 const { createApp } = require('../src/app');
 const { createRedirectRootRelativeRequest } = require('../src/routes/connection_proxy');
 
-async function fixture(t) {
+async function fixture(t, env = {}) {
   const calls = { get: 0, touch: 0, proxy: 0 };
   const store = new session.MemoryStore();
   for (const method of ['get', 'touch']) {
@@ -31,6 +31,7 @@ async function fixture(t) {
     return { allowed: true, connection: { legacy_proxy_routing: false } };
   });
   const app = createApp({
+    env,
     sessionOptions: {
       store,
       secret: 'test-session-secret',
@@ -120,8 +121,51 @@ test('HTML and API requests still load sessions and protect private pages', asyn
   assert.equal(calls.touch, 2);
 
   const share = await fetch(`${origin}/share.html`);
-  assert.equal(share.headers.get('cache-control'), 'no-store');
+  assert.equal(share.headers.get('cache-control'), 'no-store, no-transform');
   await share.text();
+});
+
+test('Cloudflare HTML has a fresh challenge nonce and permits only the automatic beacon', async t => {
+  const { origin, cookie } = await fixture(t, { CLOUDFLARE_CSP: 'true' });
+  const nonces = new Set();
+  for (const path of ['/login.html', '/login.html', '/files.html', '/missing']) {
+    const response = await fetch(origin + path, { headers: { cookie } });
+    assert.equal(response.status, path === '/missing' ? 404 : 200);
+    assert.equal(response.headers.get('cache-control'), 'no-store');
+    assert.equal(response.headers.get('etag'), null);
+    assert.equal(response.headers.get('last-modified'), null);
+    const policy = response.headers.get('content-security-policy');
+    const nonce = policy.match(/'nonce-([A-Za-z0-9+/]+)'/)?.[1];
+    assert.ok(nonce && Buffer.from(nonce, 'base64').length >= 16);
+    assert.ok(!nonces.has(nonce), 'each page response must have an independent nonce');
+    nonces.add(nonce);
+    const scripts = policy.match(/script-src ([^;]+)/)[1].split(' ');
+    assert.deepEqual(scripts, ["'self'", `'nonce-${nonce}'`,
+      'https://static.cloudflareinsights.com/beacon.min.js',
+      'https://static.cloudflareinsights.com/beacon.min.js/']);
+    assert.match(policy, /connect-src 'self';/);
+    assert.doesNotMatch(policy, /unsafe-inline|unsafe-eval/);
+    await response.text();
+  }
+
+  for (const path of ['/share.html', '/file-maintenance.html', '/css/style.css', '/api/auth/me']) {
+    const response = await fetch(origin + path);
+    assert.equal(response.status, 200);
+    assert.match(response.headers.get('content-security-policy'), /script-src 'self';/);
+    if (path.endsWith('.html')) {
+      assert.equal(response.headers.get('cache-control'), 'no-store, no-transform');
+      assert.equal(response.headers.get('referrer-policy'), 'no-referrer');
+    }
+    await response.arrayBuffer();
+  }
+});
+
+test('client-supplied Cloudflare headers cannot opt a server into external scripts', async t => {
+  const { origin } = await fixture(t);
+  const page = await fetch(`${origin}/login.html`, { headers: { 'cf-ray': '1234-HKG' } });
+  assert.match(page.headers.get('content-security-policy'), /script-src 'self';/);
+  assert.equal(page.headers.get('cache-control'), 'no-cache');
+  await page.text();
 });
 
 test('root-relative upstream assets still use authenticated connection routing', async t => {

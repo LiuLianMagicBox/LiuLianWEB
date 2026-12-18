@@ -17,6 +17,8 @@ Enter the MySQL connection details in `shared/database/config.json`. Generate a 
 
 Optional: set `CF_API_TOKEN` in the server environment with **Zone Read** access to the intended zones. Administrators can select an active zone at `/cloudflare.html`. Submitting a selection does not change DNS or Tunnel settings.
 
+For sites proxied through Cloudflare, enable [`CLOUDFLARE_CSP=true`](docs/configuration.md#website-and-sessions) to support JavaScript Detections and automatic Web Analytics. This setting does not require an API token.
+
 ```sh
 cd website-part
 npm ci
